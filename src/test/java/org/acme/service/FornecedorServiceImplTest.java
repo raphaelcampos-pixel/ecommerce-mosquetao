@@ -1,0 +1,128 @@
+package org.acme.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.acme.model.Fornecedor;
+import org.acme.repository.FornecedorRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import jakarta.ws.rs.NotFoundException;
+
+class FornecedorServiceImplTest {
+
+    private FornecedorServiceImpl service;
+    private FakeFornecedorRepository repository;
+
+    @BeforeEach
+    void setUp() {
+        service = new FornecedorServiceImpl();
+        repository = new FakeFornecedorRepository();
+        service.repository = repository;
+    }
+
+    @Test 
+    void shouldCreateFornecedor(){
+        Fornecedor fornecedor = criarFornecedor(null, "", "", "");
+
+        Fornecedor result = service.create(fornecedor);
+
+        assertSame(fornecedor, result);
+        assertNotNull(repository.findById(1L));
+        assertEquals("", repository.findById(1L).getNome());
+    }
+
+    @Test
+    void shouldUpdateExistingFornecedor(){
+        Fornecedor existente = criarFornecedor(1L, "", "", "");
+        repository.add(existente);
+
+        Fornecedor atualizado = criarFornecedor(null, "null", "null", "null");
+        service.update(1L, atualizado);
+
+        Fornecedor salvo = repository.findById(1L);
+        assertEquals("null", salvo.getNome());
+        assertEquals("null", salvo.getCnpj());
+        assertEquals("null", salvo.getTelefone());
+    }
+
+    @Test 
+    void shouldThrowExceptionWhenUpdatingUnknownFornecedor() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> service.update(99L, new Fornecedor()));
+
+        assertEquals("O fornecedor nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.", exception.getMessage());
+    }
+
+    @Test 
+    void shouldDeleteExistingFornecedor(){
+        repository.add(criarFornecedor(1L, "", "", ""));
+        assertNull(repository.findById(1L));
+    }
+
+    @Test 
+    void shouldThrowNotFoundWhenDeletingUnknownFornecedor(){
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> service.delete(99L));
+
+        assertEquals("O fornecedor nao pode ser deletado.\nTente a pesquisa outra vez para 'deletar'.", exception.getMessage());
+    }
+
+    @Test 
+    void shouldFindFornecedorById(){
+        repository.add(criarFornecedor(1L, "", "", ""));
+
+        Fornecedor result = service.findById(1L);
+
+        assertNotNull(result);
+        assertEquals("", result.getNome());
+    }
+
+    @Test 
+    void shouldThrowNotFoundWhenFindingUnknownFornecedorById(){
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> service.findById(99L));
+
+        assertEquals("O fornecedor nao pode ser encontrado.\nTente a pesquisa outra vez para buscar o 'id'.", exception.getMessage());
+    }
+
+    @Test 
+    void shouldDelegateQueriesToRepository() {
+        Fornecedor primeiro = criarFornecedor(1L, "null1", "", "");
+        Fornecedor segundo = criarFornecedor(1L, "null2", "", "");
+        repository.add(primeiro, segundo);
+
+        assertEquals(List.of(primeiro), service.findByNome("null1"));
+        assertEquals(List.of(primeiro), service.findByCnpj(""));
+        assertEquals(List.of(primeiro), service.findByTelefone(""));
+        assertEquals(List.of(primeiro, segundo), service.findAll());
+    }
+
+    private static Fornecedor criarFornecedor(Long id, String nome, String cnpj, String telefone){
+        Fornecedor fornecedor = new Fornecedor();
+        fornecedor.setId(id);
+        fornecedor.setNome(nome);
+        fornecedor.setCnpj(cnpj);
+        fornecedor.setTelefone(telefone);
+        return fornecedor;
+    }
+
+    private static final class FakeFornecedorRepository extends FornecedorRepository{
+        private final Map<Long, Fornecedor> fornecedores = new LinkedHashMap<>();
+        private long nextId = 1L;
+
+        void add(Fornecedor... fornecedores){
+            for(Fornecedor fornecedor : fornecedores){
+                Long id = fornecedor.getId() == null ? nextId++ : fornecedor.getId();
+                fornecedor.setId(id);
+                this.fornecedores.put(id, fornecedor);
+            }
+        }
+    }
+
+}
