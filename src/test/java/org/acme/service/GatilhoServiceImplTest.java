@@ -102,6 +102,15 @@ public class GatilhoServiceImplTest {
         Gatilho primeiro = criarGatilho(1L, "Gatilho A", 1.0, "Rosca", 100L, 5L, 1.5D, new BigDecimal("25.0"));
         Gatilho segundo = criarGatilho(2L, "Gatilho B", 1.5, "Pressão", 150L, 7L, 2.0D, new BigDecimal("30.0"));
         repository.add(primeiro, segundo);
+
+        assertEquals(List.of(primeiro), service.findByNome("Gatilho A"));
+        assertEquals(List.of(segundo), service.findByEspessuraGatilho(1.5));
+        assertEquals(List.of(primeiro), service.findByTipoAbertura("Rosca"));
+        assertEquals(List.of(primeiro), service.findByCargaDeRuptura(100L));
+        assertEquals(List.of(segundo), service.findByPrazoDeValidade(7L));
+        assertEquals(List.of(primeiro), service.findByPeso(1.5D));
+        assertEquals(List.of(segundo), service.findByPreco(new BigDecimal("30.0")));
+        assertEquals(List.of(primeiro, segundo), service.findAll());
     }
 
     private static Gatilho criarGatilho(Long id, String nome, Double espessuraGatilho, String tipoAbertura,

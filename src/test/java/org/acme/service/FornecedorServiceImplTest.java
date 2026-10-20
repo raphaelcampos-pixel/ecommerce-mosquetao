@@ -31,9 +31,9 @@ class FornecedorServiceImplTest {
         service.repository = repository;
     }
 
-    @Test 
-    void shouldCreateFornecedor(){
-        Fornecedor fornecedor = criarFornecedor(null, "", "", "");
+    @Test
+    void shouldCreateFornecedor() {
+        Fornecedor fornecedor = criarFornecedor(null, "Fornecedor A", "12345678901234", "123456789");
 
         Fornecedor result = service.create(fornecedor);
 
@@ -43,11 +43,11 @@ class FornecedorServiceImplTest {
     }
 
     @Test
-    void shouldUpdateExistingFornecedor(){
-        Fornecedor existente = criarFornecedor(1L, "", "", "");
+    void shouldUpdateExistingFornecedor() {
+        Fornecedor existente = criarFornecedor(1L, "Fornecedor Antigo", "12345678901234", "123456789");
         repository.add(existente);
 
-        Fornecedor atualizado = criarFornecedor(null, "null", "null", "null");
+        Fornecedor atualizado = criarFornecedor(null, "Fornecedor Novo", "98765432109876", "987654321");
         service.update(1L, atualizado);
 
         Fornecedor salvo = repository.findById(1L);
@@ -56,56 +56,59 @@ class FornecedorServiceImplTest {
         assertEquals("null", salvo.getTelefone());
     }
 
-    @Test 
+    @Test
     void shouldThrowExceptionWhenUpdatingUnknownFornecedor() {
         RuntimeException exception = assertThrows(RuntimeException.class, () -> service.update(99L, new Fornecedor()));
 
-        assertEquals("O fornecedor nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.", exception.getMessage());
+        assertEquals("O fornecedor nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.",
+                exception.getMessage());
     }
 
-    @Test 
-    void shouldDeleteExistingFornecedor(){
-        repository.add(criarFornecedor(1L, "", "", ""));
+    @Test
+    void shouldDeleteExistingFornecedor() {
+        repository.add(criarFornecedor(1L, "Fornecedor A", "12345678901234", "123456789"));
         assertNull(repository.findById(1L));
     }
 
-    @Test 
-    void shouldThrowNotFoundWhenDeletingUnknownFornecedor(){
+    @Test
+    void shouldThrowNotFoundWhenDeletingUnknownFornecedor() {
         NotFoundException exception = assertThrows(NotFoundException.class, () -> service.delete(99L));
 
-        assertEquals("O fornecedor nao pode ser deletado.\nTente a pesquisa outra vez para 'deletar'.", exception.getMessage());
+        assertEquals("O fornecedor nao pode ser deletado.\nTente a pesquisa outra vez para 'deletar'.",
+                exception.getMessage());
     }
 
-    @Test 
-    void shouldFindFornecedorById(){
-        repository.add(criarFornecedor(1L, "", "", ""));
+    @Test
+    void shouldFindFornecedorById() {
+        repository.add(criarFornecedor(1L, "Fornecedor A", "12345678901234", "123456789"));
 
         Fornecedor result = service.findById(1L);
 
         assertNotNull(result);
-        assertEquals("", result.getNome());
+        assertEquals("Fornecedor A", result.getNome());
     }
 
-    @Test 
-    void shouldThrowNotFoundWhenFindingUnknownFornecedorById(){
+    @Test
+    void shouldThrowNotFoundWhenFindingUnknownFornecedorById() {
         NotFoundException exception = assertThrows(NotFoundException.class, () -> service.findById(99L));
 
-        assertEquals("O fornecedor nao pode ser encontrado.\nTente a pesquisa outra vez para buscar o 'id'.", exception.getMessage());
+        assertEquals("O fornecedor nao pode ser encontrado.\nTente a pesquisa outra vez para buscar o 'id'.",
+                exception.getMessage());
     }
 
-    @Test 
+    @Test
     void shouldDelegateQueriesToRepository() {
-        Fornecedor primeiro = criarFornecedor(1L, "null1", "", "");
-        Fornecedor segundo = criarFornecedor(1L, "null2", "", "");
+        Fornecedor primeiro = criarFornecedor(1L, "Fornecedor A", "12345678901234", "123456789");
+        Fornecedor segundo = criarFornecedor(1L, "Fornecedor B", "98765432109876", "987654321");
         repository.add(primeiro, segundo);
 
-        assertEquals(List.of(primeiro), service.findByNome("null1"));
-        assertEquals(List.of(primeiro), service.findByCnpj(""));
-        assertEquals(List.of(primeiro), service.findByTelefone(""));
+        assertEquals(List.of(primeiro), service.findByNome("Fornecedor A"));
+        assertEquals(List.of(primeiro), service.findByCnpj("12345678901234"));
+        assertEquals(List.of(primeiro), service.findByTelefone("123456789"));
         assertEquals(List.of(primeiro, segundo), service.findAll());
     }
 
-    private static Fornecedor criarFornecedor(Long id, String nome, String cnpj, String telefone){
+    private static Fornecedor criarFornecedor(Long id, String nome, String cnpj, String telefone) {
         Fornecedor fornecedor = new Fornecedor();
         fornecedor.setId(id);
         fornecedor.setNome(nome);
@@ -114,12 +117,12 @@ class FornecedorServiceImplTest {
         return fornecedor;
     }
 
-    private static final class FakeFornecedorRepository extends FornecedorRepository{
+    private static final class FakeFornecedorRepository extends FornecedorRepository {
         private final Map<Long, Fornecedor> fornecedores = new LinkedHashMap<>();
         private long nextId = 1L;
 
-        void add(Fornecedor... fornecedores){
-            for(Fornecedor fornecedor : fornecedores){
+        void add(Fornecedor... fornecedores) {
+            for (Fornecedor fornecedor : fornecedores) {
                 Long id = fornecedor.getId() == null ? nextId++ : fornecedor.getId();
                 fornecedor.setId(id);
                 this.fornecedores.put(id, fornecedor);
@@ -127,55 +130,55 @@ class FornecedorServiceImplTest {
         }
 
         @Override
-        public void persist(Fornecedor entity){
+        public void persist(Fornecedor entity) {
             Long id = entity.getId() == null ? nextId++ : entity.getId();
             entity.setId(id);
             fornecedores.put(id, entity);
         }
 
         @Override
-        public Fornecedor findById(Long id){
+        public Fornecedor findById(Long id) {
             return fornecedores.get(id);
         }
 
         @Override
-        public boolean deleteById(Long id){
+        public boolean deleteById(Long id) {
             return fornecedores.remove(id) != null;
-        } 
+        }
 
-        @Override 
-        public List<Fornecedor> listAll(){
+        @Override
+        public List<Fornecedor> listAll() {
             return new ArrayList<>(fornecedores.values());
         }
 
-        @Override 
-        public List<Fornecedor> findByNome(String nome){
+        @Override
+        public List<Fornecedor> findByNome(String nome) {
             return filterBy("nome", nome);
         }
 
-        @Override 
-        public List<Fornecedor> findByCnpj(String cnpj){
+        @Override
+        public List<Fornecedor> findByCnpj(String cnpj) {
             return filterBy("cnpj", cnpj);
         }
 
         @Override
-        public List<Fornecedor> findByTelefone(String telefone){
+        public List<Fornecedor> findByTelefone(String telefone) {
             return filterBy("telefone", telefone);
         }
-        
+
         private List<Fornecedor> filterBy(String campo, String valor) {
             return fornecedores.values()
-                               .stream()
-                               .filter(fornecedor -> {
-                                String valorCampo = switch (campo) {
-                                    case "nome" -> fornecedor.getNome();
-                                    case "cnpj" -> fornecedor.getCnpj();
-                                    case "telefone" -> fornecedor.getTelefone();
-                                    default -> null;
-                                };
-                                return valorCampo != null && valorCampo.toLowerCase().contains(valor.toLowerCase());
-                               })
-                               .collect(Collectors.toList());
+                    .stream()
+                    .filter(fornecedor -> {
+                        String valorCampo = switch (campo) {
+                            case "nome" -> fornecedor.getNome();
+                            case "cnpj" -> fornecedor.getCnpj();
+                            case "telefone" -> fornecedor.getTelefone();
+                            default -> null;
+                        };
+                        return valorCampo != null && valorCampo.toLowerCase().contains(valor.toLowerCase());
+                    })
+                    .collect(Collectors.toList());
         }
     }
 
