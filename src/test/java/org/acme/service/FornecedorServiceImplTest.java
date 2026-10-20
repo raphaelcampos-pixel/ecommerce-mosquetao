@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.acme.model.Fornecedor;
 import org.acme.repository.FornecedorRepository;
@@ -122,6 +124,58 @@ class FornecedorServiceImplTest {
                 fornecedor.setId(id);
                 this.fornecedores.put(id, fornecedor);
             }
+        }
+
+        @Override
+        public void persist(Fornecedor entity){
+            Long id = entity.getId() == null ? nextId++ : entity.getId();
+            entity.setId(id);
+            fornecedores.put(id, entity);
+        }
+
+        @Override
+        public Fornecedor findById(Long id){
+            return fornecedores.get(id);
+        }
+
+        @Override
+        public boolean deleteById(Long id){
+            return fornecedores.remove(id) != null;
+        } 
+
+        @Override 
+        public List<Fornecedor> listAll(){
+            return new ArrayList<>(fornecedores.values());
+        }
+
+        @Override 
+        public List<Fornecedor> findByNome(String nome){
+            return filterBy("nome", nome);
+        }
+
+        @Override 
+        public List<Fornecedor> findByCnpj(String cnpj){
+            return filterBy("cnpj", cnpj);
+        }
+
+        @Override
+        public List<Fornecedor> findByTelefone(String telefone){
+            return filterBy("telefone", telefone);
+        }
+        
+        private List<Fornecedor> filterBy(String campo, String valor) {
+            return fornecedores.values()
+                               .stream()
+                               .filter(fornecedor -> {
+                                String valorCampo = switch (campo) {
+                                    case "nome" -> fornecedor.getNome();
+                                    case "cnpj" -> fornecedor.getCnpj();
+                                    case "telefone" -> fornecedor.getTelefone();
+                                    default -> null;
+                                };
+                                return valorCampo != null && valorCampo.toLowerCase().contains(valor.toLowerCase());
+                               })
+                               .collect(Collectors.toList());
         }
     }
 
