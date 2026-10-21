@@ -45,7 +45,7 @@ public class TravaSegurancaServiceImpl implements TravaSegurancaService {
         TravaSeguranca travaSeguranca = repository.findById(id);
         if (travaSeguranca == null)
             throw new NotFoundException(
-                    "A trava-seguranca nao pode ser encontrada.\nTente a pesquisa outra vez para bucar o 'id'.");
+                    "A trava-seguranca nao pode ser encontrada.\nTente a pesquisa outra vez para buscar o 'id'.");
         return travaSeguranca;
     }
 

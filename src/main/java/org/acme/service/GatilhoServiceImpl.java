@@ -32,6 +32,13 @@ public class GatilhoServiceImpl implements GatilhoService {
             throw new RuntimeException(
                     "O gatilho nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.");
         gatilhoNovo.setId(gatilho.getId());
+        gatilhoNovo.setNome(gatilho.getNome());
+        gatilhoNovo.setEspessuraGatilho(gatilho.getEspessuraGatilho());
+        gatilhoNovo.setTipoAbertura(gatilho.getTipoAbertura());
+        gatilhoNovo.setCargaRuptura(gatilho.getCargaRuptura());
+        gatilhoNovo.setPrazoDeValidade(gatilho.getPrazoDeValidade());
+        gatilhoNovo.setPeso(gatilho.getPeso());
+        gatilhoNovo.setPreco(gatilho.getPreco());
     }
 
     @Override

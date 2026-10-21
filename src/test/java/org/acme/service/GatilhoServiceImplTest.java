@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import jakarta.ws.rs.NotFoundException;
 
 public class GatilhoServiceImplTest {
+
     private GatilhoServiceImpl service;
     private FakeGatilhoRepository repository;
 
@@ -48,12 +49,17 @@ public class GatilhoServiceImplTest {
         Gatilho existente = criarGatilho(1L, "Gatilho Antigo", 1.0, "Pressão", 100L, 5L, 1.5D, new BigDecimal("25.0"));
         repository.add(existente);
 
-        Gatilho atualizado = criarGatilho(null, "Gatilho Novo", 1.0, "Oval", 200L, 10L, 2.0D, new BigDecimal("30.0"));
+        Gatilho atualizado = criarGatilho(null, "Gatilho Novo", 2.0, "Oval", 200L, 10L, 2.0D, new BigDecimal("30.0"));
         service.update(1L, atualizado);
 
         Gatilho salvo = repository.findById(1L);
         assertEquals("Gatilho Novo", salvo.getNome());
+        assertEquals(2.0, salvo.getEspessuraGatilho());
         assertEquals("Oval", salvo.getTipoAbertura());
+        assertEquals(200L, salvo.getCargaRuptura());
+        assertEquals(10L, salvo.getPrazoDeValidade());
+        assertEquals(2.0D, salvo.getPeso());
+        assertEquals(new BigDecimal("30.0"), salvo.getPreco());
     }
 
     @Test
@@ -90,10 +96,10 @@ public class GatilhoServiceImplTest {
     }
 
     @Test
-    void shouldTrowNotFoundWhenFindingUnknownGatilho() {
+    void shouldTrowNotFoundWhenFindingUnknownGatilhoById() {
         NotFoundException exception = assertThrows(NotFoundException.class, () -> service.findById(99L));
 
-        assertEquals("O gatilho nao pode ser encontrado.\nTente a pesquisa outra vez para 'encontrar'.",
+        assertEquals("O gatilho nao pode ser encontrado.\nTente a pesquisa outra vez para buscar o 'id'.",
                 exception.getMessage());
     }
 

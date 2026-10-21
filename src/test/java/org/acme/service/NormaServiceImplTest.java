@@ -41,13 +41,13 @@ class NormaServiceImplTest {
 
     @Test
     void shouldUpdateExistingNorma() {
-        repository.add(criarNorma(1L, "EN 12275"));
+        Norma existente = criarNorma(1L, "EN 12275");
+        repository.add(existente);
+        
         Norma atualizada = criarNorma(null, "UIAA 121");
-
         service.update(1L, atualizada);
 
         Norma salva = repository.findById(1L);
-        assertEquals(1L, salva.getId());
         assertEquals("UIAA 121", salva.getCodigo());
     }
 

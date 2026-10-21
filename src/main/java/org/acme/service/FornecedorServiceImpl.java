@@ -32,6 +32,8 @@ public class FornecedorServiceImpl implements FornecedorService {
                     "O fornecedor nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.");
         fornecedorNovo.setId(fornecedor.getId());
         fornecedorNovo.setNome(fornecedor.getNome());
+        fornecedorNovo.setCnpj(fornecedor.getCnpj());
+        fornecedorNovo.setTelefone(fornecedor.getTelefone());
     }
 
     @Override

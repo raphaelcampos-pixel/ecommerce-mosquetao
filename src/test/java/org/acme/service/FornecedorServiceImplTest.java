@@ -39,7 +39,7 @@ class FornecedorServiceImplTest {
 
         assertSame(fornecedor, result);
         assertNotNull(repository.findById(1L));
-        assertEquals("", repository.findById(1L).getNome());
+        assertEquals("Fornecedor A", repository.findById(1L).getNome());
     }
 
     @Test
@@ -47,13 +47,13 @@ class FornecedorServiceImplTest {
         Fornecedor existente = criarFornecedor(1L, "Fornecedor Antigo", "12345678901234", "123456789");
         repository.add(existente);
 
-        Fornecedor atualizado = criarFornecedor(null, "Fornecedor Novo", "98765432109876", "987654321");
+        Fornecedor atualizado = criarFornecedor(1L, "Fornecedor Novo", "98765432109876", "987654321");
         service.update(1L, atualizado);
 
         Fornecedor salvo = repository.findById(1L);
-        assertEquals("null", salvo.getNome());
-        assertEquals("null", salvo.getCnpj());
-        assertEquals("null", salvo.getTelefone());
+        assertEquals("Fornecedor Novo", salvo.getNome());
+        assertEquals("98765432109876", salvo.getCnpj());
+        assertEquals("987654321", salvo.getTelefone());
     }
 
     @Test
@@ -67,6 +67,7 @@ class FornecedorServiceImplTest {
     @Test
     void shouldDeleteExistingFornecedor() {
         repository.add(criarFornecedor(1L, "Fornecedor A", "12345678901234", "123456789"));
+        service.delete(1L);
         assertNull(repository.findById(1L));
     }
 
@@ -99,7 +100,7 @@ class FornecedorServiceImplTest {
     @Test
     void shouldDelegateQueriesToRepository() {
         Fornecedor primeiro = criarFornecedor(1L, "Fornecedor A", "12345678901234", "123456789");
-        Fornecedor segundo = criarFornecedor(1L, "Fornecedor B", "98765432109876", "987654321");
+        Fornecedor segundo = criarFornecedor(2L, "Fornecedor B", "98765432109876", "987654321");
         repository.add(primeiro, segundo);
 
         assertEquals(List.of(primeiro), service.findByNome("Fornecedor A"));

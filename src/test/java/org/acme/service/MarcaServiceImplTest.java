@@ -58,13 +58,14 @@ class MarcaServiceImplTest {
     void shouldThrowExceptionWhenUpdatingUnknownMarca() {
         RuntimeException exception = assertThrows(RuntimeException.class, () -> service.update(99L, new Marca()));
 
-        assertEquals("A marca nao pode ser encontrada.\nTente a pesquisa outra vez para 'atualizar'.",
+        assertEquals("A marca nao pode ser atualizada.\nTente a pesquisa outra vez para 'atualizar'.",
                 exception.getMessage());
     }
 
     @Test
     void shouldDeleteExistingMarca() {
         repository.add(criarMarca(1L, "Marca A"));
+        service.delete(1L);
         assertNull(repository.findById(1L));
     }
 
@@ -72,7 +73,7 @@ class MarcaServiceImplTest {
     void shouldThrowNotFoundWhenDeletingUnknownMarca() {
         NotFoundException exception = assertThrows(NotFoundException.class, () -> service.delete(99L));
 
-        assertEquals("A marca nao pode ser encontrada.\nTente a pesquisa outra vez para 'excluir'.",
+        assertEquals("A marca nao pode ser deletada.\nTente a pesquisa outra vez para 'deletar'.",
                 exception.getMessage());
     }
 
@@ -90,14 +91,14 @@ class MarcaServiceImplTest {
     void shouldThrowNotFoundWhenFindingUnknownMarcaById() {
         NotFoundException exception = assertThrows(NotFoundException.class, () -> service.findById(99L));
 
-        assertEquals("A marca nao pode ser encontrada.\nTente a pesquisa outra vez para 'buscar o id'.",
+        assertEquals("A marca nao pode ser encontrada.\nTente a pesquisa outra vez para buscar o 'id'.",
                 exception.getMessage());
     }
 
     @Test
     void shouldDelegateQueriesToRepository() {
         Marca primeiro = criarMarca(1L, "Marca A");
-        Marca segundo = criarMarca(1L, "Marca B");
+        Marca segundo = criarMarca(2L, "Marca B");
         repository.add(primeiro, segundo);
 
         assertEquals(List.of(primeiro), service.findByNome("Marca A"));
