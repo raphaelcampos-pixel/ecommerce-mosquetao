@@ -2,7 +2,9 @@ package org.acme.model.converterjpa;
 
 import org.acme.model.Perfil;
 import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
+@Converter(autoApply = true)
 public class PerfilConverter implements AttributeConverter<Perfil, Integer>{
 
     @Override

@@ -2,7 +2,9 @@ package org.acme.model.converterjpa;
 
 import org.acme.model.Modalidade;
 import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
+@Converter(autoApply = true)
 public class ModalidadeConverter implements AttributeConverter<Modalidade, Integer> {
 
     @Override

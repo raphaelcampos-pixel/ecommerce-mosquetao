@@ -2,7 +2,9 @@ package org.acme.model.converterjpa;
 
 import org.acme.model.Material;
 import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
+@Converter(autoApply = true)
 public class MaterialConverter implements AttributeConverter<Material, Integer>{
 
     @Override

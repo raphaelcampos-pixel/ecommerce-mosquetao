@@ -2,6 +2,7 @@ package org.acme.model;
 
 import org.acme.model.converterjpa.MaterialConverter;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -10,20 +11,7 @@ import jakarta.persistence.ManyToOne;
 @Entity
 public class Mosquetao extends DefaultEntity {
 
-    public Mosquetao(String nome, Formato formato, TravaSeguranca travaSeguranca, Gatilho gatilho, Marca marca,
-            Norma norma, Fornecedor fornecedor, Material material, Modalidade modalidade) {
-        this.nome = nome;
-        this.formato = formato;
-        this.travaSeguranca = travaSeguranca;
-        this.gatilho = gatilho;
-        this.material = material;
-        this.modalidade = modalidade;
-    }
-
-    public Mosquetao() {
-
-    }
-
+    @Column(nullable = false)
     private String nome;
 
     @ManyToOne
@@ -50,10 +38,8 @@ public class Mosquetao extends DefaultEntity {
     @JoinColumn(name = "Fornecedor")
     private Fornecedor fornecedor;
 
-    @Convert(converter = MaterialConverter.class)
     private Material material;
 
-    @Convert(converter = MaterialConverter.class)
     private Modalidade modalidade;
 
     public String getNome() {
