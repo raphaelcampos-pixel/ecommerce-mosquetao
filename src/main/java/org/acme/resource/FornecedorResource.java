@@ -101,6 +101,8 @@ public class FornecedorResource {
     private Fornecedor toEntity(FornecedorDTO dto) {
         Fornecedor fornecedor = new Fornecedor();
         fornecedor.setNome(dto.nome());
+        fornecedor.setCnpj(dto.cnpj());
+        fornecedor.setTelefone(dto.telefone());
         return fornecedor;
     }
 }
