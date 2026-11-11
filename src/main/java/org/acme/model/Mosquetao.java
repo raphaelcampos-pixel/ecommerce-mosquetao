@@ -1,9 +1,6 @@
 package org.acme.model;
 
-import org.acme.model.converterjpa.MaterialConverter;
-
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;

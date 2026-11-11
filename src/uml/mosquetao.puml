@@ -1,0 +1,151 @@
+@startuml ecommerce-mosquetao
+skinparam groupInheritance 1
+
+Componente <|-- Gatilho
+Componente <|-- Formato
+Componente <|-- TravaSeguranca
+Mosquetao "1" --> "*" Modalidade
+Mosquetao "1" --> "*" Marca
+Mosquetao "*" --> Material
+Mosquetao "*" --> Fornecedor
+Mosquetao "*" o--> "1" Gatilho
+Mosquetao "*" o--> "1" Formato
+Mosquetao "*" o--> "1" TravaSeguranca
+Mosquetao "1" <-- "*" ItemPedido
+Mosquetao "*" --> "*" Norma
+Pagamento "*" --> "1" StatusPagamento
+Pagamento <|-- Cartao
+Pagamento <|-- Boleto
+Pagamento <|-- Pix
+Pedido "*" --> "1" Endereco
+Pedido "1" *--> "*" ItemPedido
+Pedido "1" *--> "1" Pagamento
+Pedido "*" --> "1" Usuario
+Usuario "1" *--> "*" Endereco
+Usuario "*" --> "*" Perfil
+
+component comentario [
+DefaultEntity é pai de todas as classes entidades
+]
+
+class DefaultEntity {
+    - id : Long;
+}
+
+class Formato {
+    # geometria : String
+}
+
+class Fornecedor {
+    - nome : String
+    - cnpj : String
+    - telefone : String
+}
+
+class Mosquetao {
+    # nome : String
+    # preco : String
+}
+
+class Marca {
+    - nome : String
+}
+
+class Norma {
+    - codigo : String
+}
+
+class TravaSeguranca {
+    # numeroPassos : Integer
+}
+
+class Gatilho {
+    # espessuraGatilho: Double
+    # tipoAbertura: String
+}
+
+abstract class Componente {
+    # nome : String
+    # cargaDeRuptura : Long
+    # peso : Double;
+    # prazoValidade : Long
+    # preco : BigDecimal
+}
+
+class Usuario {
+    - login : String
+    - senha : String
+    - nome : Srting
+    - cpf : String
+    - email : String
+}
+
+class Pedido {
+    - codigo : String
+    - qtdTotal : Integer
+    - precoTotal : BigDecimal
+    - frete : Double
+    - porcentagemFrete : Integer
+}
+
+class ItemPedido {
+    - quantidade : Integer
+    - precoUnit : BigDecimal
+}
+
+class Endereco {
+    - cep : String;
+    - logradouro : String;
+    - complemento : String;
+    - unidade : String;
+    - bairro : String;
+}
+
+abstract class Pagamento{
+    - codigo : String
+    - valor : BigDecimal
+    - dataPg : LocalDateTime
+}
+
+class Cartao{
+    - marca : String
+    - qtdParcelas : Integer
+}
+
+class Boleto{
+    - codigoBarras : String
+    - dataVencimento : LocalDate
+}
+
+class Pix{
+    - chave : String
+    - qrCode : String
+}
+
+enum Material{
+    + ALUMINIO
+    + ACO
+    + ZNCO
+    + COMBINADA
+}
+
+enum StatusPagamento{
+    + APROVADO
+    + NEGADO
+    + PENDENTE
+    + VENCIDO
+}
+
+enum Modalidade {
+    + ALPINISMO
+    + ESCALADA_ESPORTIVA
+    + RAPEL
+}
+
+enum Perfil {
+    + BASICO
+    + TECNICO
+    + ADMIN
+}
+
+@enduml
