@@ -29,7 +29,10 @@ DefaultEntity é pai de todas as classes entidades
 ]
 
 class DefaultEntity {
-    - id : Long;
+    - id : Long
+    - dataCriacao : LocalDateTime
+    - dataAtualizacao : LocalDateTime
+    - versao : Integer
 }
 
 class Formato {
@@ -44,7 +47,7 @@ class Fornecedor {
 
 class Mosquetao {
     # nome : String
-    # preco : String
+    # preco : BigDecimal
 }
 
 class Marca {
@@ -81,7 +84,7 @@ class Usuario {
 }
 
 class Pedido {
-    - codigo : String
+    - codigoPed : String
     - qtdTotal : Integer
     - precoTotal : BigDecimal
     - frete : Double
@@ -94,17 +97,17 @@ class ItemPedido {
 }
 
 class Endereco {
-    - cep : String;
-    - logradouro : String;
-    - complemento : String;
-    - unidade : String;
-    - bairro : String;
+    - cep : String
+    - logradouro : String
+    - complemento : String
+    - unidade : String
+    - bairro : String
 }
 
 abstract class Pagamento{
-    - codigo : String
+    - codigoPg : String
     - valor : BigDecimal
-    - dataPg : LocalDateTime
+    - data : LocalDateTime
 }
 
 class Cartao{
@@ -114,7 +117,6 @@ class Cartao{
 
 class Boleto{
     - codigoBarras : String
-    - dataVencimento : LocalDate
 }
 
 class Pix{
