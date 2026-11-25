@@ -1,7 +1,7 @@
 package org.acme.resource;
 
 import org.acme.dto.NormaDTO;
-import org.acme.dto.NormaResponseDTO;
+import org.acme.mapper.NormaMapper;
 import org.acme.model.Norma;
 import org.acme.service.NormaService;
 
@@ -30,44 +30,44 @@ public class NormaResource {
 
     @GET
     public Response listar() {
-        return Response.ok(service
-            .findAll()
+        return Response.ok(
+            service.findAll()
             .stream()
-            .map(NormaResponseDTO::valueOf)
+            .map(NormaMapper::toResponseDTO)
             .toList()).build();
     }
 
     @GET 
     @Path("/{id}")
     public Response buscarPorId(@PathParam("id") Long id){
-        return Response.ok(NormaResponseDTO.valueOf(service.findById(id))).build();
+        return Response.ok(NormaMapper.toResponseDTO(service.findById(id))).build();
     }
 
     @GET 
-    @Path("/search/codigo")
+    @Path("/norma/codigo")
     public Response buscarPorCodigo(@QueryParam("codigo") String codigo){
-        return Response.ok(service
-                    .findByCodigo(codigo)
-                    .stream()
-                    .map(NormaResponseDTO::valueOf)
-                    .toList()).build();
+        return Response.ok(
+            service.findByCodigo(codigo)
+            .stream()
+            .map(NormaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @POST
     @Transactional 
     public Response inserir(@Valid NormaDTO dto){
-        Norma norma = toEntity(dto);
+        Norma norma = NormaMapper.toEntity(dto);
 
         service.create(norma);
 
-        return Response.status(Response.Status.CREATED).entity(NormaResponseDTO.valueOf(norma)).build();
+        return Response.status(Response.Status.CREATED).entity(NormaMapper.toResponseDTO(norma)).build();
     } 
 
     @PUT 
     @Path("/{id}")
     @Transactional
     public Response atualizar(@PathParam("id") Long id, @Valid NormaDTO dto){
-        service.update(id, toEntity(dto));
+        service.update(id, NormaMapper.toEntity(dto));
         return Response.noContent().build();
     } 
 
@@ -76,11 +76,5 @@ public class NormaResource {
     @Transactional 
     public void deletar(@PathParam("id") Long id){
         service.delete(id);
-    }
-
-    private Norma toEntity(NormaDTO dto){
-        Norma norma = new Norma();
-        norma.setCodigo(dto.codigo());
-        return norma;
     }
 }

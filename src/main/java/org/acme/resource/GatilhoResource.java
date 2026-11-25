@@ -3,7 +3,7 @@ package org.acme.resource;
 import java.math.BigDecimal;
 
 import org.acme.dto.GatilhoDTO;
-import org.acme.dto.GatilhoResponseDTO;
+import org.acme.mapper.GatilhoMapper;
 import org.acme.model.Gatilho;
 import org.acme.service.GatilhoService;
 
@@ -32,104 +32,104 @@ public class GatilhoResource {
 
     @GET
     public Response listar() {
-        return Response.ok(service
-                .findAll()
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findAll()
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
     @Path("/{id}")
     public Response buscarPorId(@PathParam("id") Long id) {
-        return Response.ok(GatilhoResponseDTO.valueOf(service.findById(id))).build();
+        return Response.ok(GatilhoMapper.toResponseDTO(service.findById(id))).build();
     }
 
     @GET
-    @Path("/search/nome")
+    @Path("/gatilho/nome")
     public Response buscarPorNome(@QueryParam("nome") String nome) {
-        return Response.ok(service
-                .findByNome(nome)
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByNome(nome)
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET 
-    @Path ("/search/espessuraGatilho")
+    @Path ("/gatilho/espessuraGatilho")
     public Response buscarPorEspessuraGatilho(@QueryParam("espessuraGatilho") Double espessuraGatilho) {
-        return Response.ok(service
-                .findByEspessuraGatilho(espessuraGatilho)
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByEspessuraGatilho(espessuraGatilho)
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET 
-    @Path ("/search/tipoAbertura")
+    @Path ("/gatilho/tipoAbertura")
     public Response buscarPorTipoAbertura(@QueryParam("tipoAbertura") String tipoAbertura) {
-        return Response.ok(service
-                .findByTipoAbertura(tipoAbertura)
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByTipoAbertura(tipoAbertura)
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/cargaDeRuptura")
+    @Path("/gatilho/cargaDeRuptura")
     public Response buscarPorCargaDeRuptura(@PathParam("cargaDeRuptura") Long cargaDeRuptura) {
-        return Response.ok(service
-                .findByCargaDeRuptura(cargaDeRuptura)
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByCargaDeRuptura(cargaDeRuptura)
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/prazoDeValidade")
+    @Path("/gatilho/prazoDeValidade")
     public Response buscarPorPrazoDeValidade(@PathParam("prazoDeValidade") Long prazoDeValidade) {
-        return Response.ok(service
-                .findByPrazoDeValidade(prazoDeValidade)
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPrazoDeValidade(prazoDeValidade)
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/peso")
+    @Path("/gatilho/peso")
     public Response buscarPorPeso(@PathParam("peso") Double peso) {
-        return Response.ok(service
-                .findByPeso(peso)
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPeso(peso)
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/preco")
+    @Path("/gatilho/preco")
     public Response buscarPorPreco(@PathParam("preco") BigDecimal preco) {
-        return Response.ok(service
-                .findByPreco(preco)
-                .stream()
-                .map(GatilhoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPreco(preco)
+            .stream()
+            .map(GatilhoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @POST
     @Transactional
     public Response inserir(@Valid GatilhoDTO dto) {
-        Gatilho gatilho = toEntity(dto);
+        Gatilho gatilho = GatilhoMapper.toEntity(dto);
 
         service.create(gatilho);
 
-        return Response.status(Response.Status.CREATED).entity(GatilhoResponseDTO.valueOf(gatilho)).build();
+        return Response.status(Response.Status.CREATED).entity(GatilhoMapper.toResponseDTO(gatilho)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
     public Response atualizar(@PathParam("id") Long id, @Valid GatilhoDTO dto) {
-        service.update(id, toEntity(dto));
+        service.update(id, GatilhoMapper.toEntity(dto));
         return Response.noContent().build();
     }
 
@@ -138,18 +138,5 @@ public class GatilhoResource {
     @Transactional
     public void deletar(@PathParam("id") Long id) {
         service.delete(id);
-    }
-
-    private Gatilho toEntity(GatilhoDTO dto) {
-        Gatilho gatilho = new Gatilho();
-        gatilho.setNome(dto.nome());
-        gatilho.setEspessuraGatilho(dto.espessuraGatilho());
-        gatilho.setTipoAbertura(dto.tipoAbertura());
-        gatilho.setCargaRuptura(dto.cargaDeRuptura());
-        gatilho.setPrazoDeValidade(dto.prazoDeValidade());
-        gatilho.setPeso(dto.peso());
-        gatilho.setPreco(dto.preco());
-        return gatilho;
-
     }
 }

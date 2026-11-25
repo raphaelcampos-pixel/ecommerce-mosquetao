@@ -9,8 +9,8 @@ public interface FornecedorService {
     void update(Long id, Fornecedor fornecedor);
     void delete(Long id);
     Fornecedor findById(Long id);
-    List<Fornecedor>findByNome(String nome);
-    List<Fornecedor>findByCnpj(String cnpj);
-    List<Fornecedor>findByTelefone(String telefone);
-    List<Fornecedor>findAll();     
+    List<Fornecedor> findByNome(String nome);
+    List<Fornecedor> findByCnpj(String cnpj);
+    List<Fornecedor> findByTelefone(String telefone);
+    List<Fornecedor> findAll();     
 } 

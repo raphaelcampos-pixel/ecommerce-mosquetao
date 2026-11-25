@@ -3,7 +3,7 @@ package org.acme.resource;
 import java.math.BigDecimal;
 
 import org.acme.dto.FormatoDTO;
-import org.acme.dto.FormatoResponseDTO;
+import org.acme.mapper.FormatoMapper;
 import org.acme.model.Formato;
 import org.acme.service.FormatoService;
 
@@ -32,94 +32,94 @@ public class FormatoResource {
 
     @GET
     public Response listar() {
-        return Response.ok(service
-                .findAll()
-                .stream()
-                .map(FormatoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findAll()
+            .stream()
+            .map(FormatoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
     @Path("/{id}")
     public Response buscarPorId(@PathParam("id") Long id) {
-        return Response.ok(FormatoResponseDTO.valueOf(service.findById(id))).build();
+        return Response.ok(FormatoMapper.toResponseDTO(service.findById(id))).build();
     }
 
     @GET
-    @Path("/search/nome")
+    @Path("/formato/nome")
     public Response buscarPorNome(@QueryParam("nome") String nome) {
-        return Response.ok(service
-                .findByNome(nome)
-                .stream()
-                .map(FormatoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByNome(nome)
+            .stream()
+            .map(FormatoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET 
-    @Path ("/search/geometria")
+    @Path ("/formato/geometria")
     public Response buscarPorGeometria(@QueryParam("geometria") String geometria) {
-        return Response.ok(service
-                .findByGeometria(geometria)
-                .stream()
-                .map(FormatoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByGeometria(geometria)
+            .stream()
+            .map(FormatoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/cargaDeRuptura")
+    @Path("/formato/cargaDeRuptura")
     public Response buscarPorCargaDeRuptura(@PathParam("cargaDeRuptura") Long cargaDeRuptura) {
-        return Response.ok(service
-                .findByCargaDeRuptura(cargaDeRuptura)
-                .stream()
-                .map(FormatoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByCargaDeRuptura(cargaDeRuptura)
+            .stream()
+            .map(FormatoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/prazoDeValidade")
+    @Path("/formato/prazoDeValidade")
     public Response buscarPorPrazoDeValidade(@PathParam("prazoDeValidade") Long prazoDeValidade) {
-        return Response.ok(service
-                .findByPrazoDeValidade(prazoDeValidade)
-                .stream()
-                .map(FormatoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPrazoDeValidade(prazoDeValidade)
+            .stream()
+            .map(FormatoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/peso")
+    @Path("/formato/peso")
     public Response buscarPorPeso(@PathParam("peso") Double peso) {
-        return Response.ok(service
-                .findByPeso(peso)
-                .stream()
-                .map(FormatoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPeso(peso)
+            .stream()
+            .map(FormatoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/preco")
+    @Path("/formato/preco")
     public Response buscarPorPreco(@PathParam("preco") BigDecimal preco) {
-        return Response.ok(service
-                .findByPreco(preco)
-                .stream()
-                .map(FormatoResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPreco(preco)
+            .stream()
+            .map(FormatoMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @POST
     @Transactional
     public Response inserir(@Valid FormatoDTO dto) {
-        Formato formato = toEntity(dto);
+        Formato formato = FormatoMapper.toEntity(dto);
 
         service.create(formato);
 
-        return Response.status(Response.Status.CREATED).entity(FormatoResponseDTO.valueOf(formato)).build();
+        return Response.status(Response.Status.CREATED).entity(FormatoMapper.toResponseDTO(formato)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
     public Response atualizar(@PathParam("id") Long id, @Valid FormatoDTO dto) {
-        service.update(id, toEntity(dto));
+        service.update(id, FormatoMapper.toEntity(dto));
         return Response.noContent().build();
     }
 
@@ -128,16 +128,5 @@ public class FormatoResource {
     @Transactional
     public void deletar(@PathParam("id") Long id) {
         service.delete(id);
-    }
-
-    private Formato toEntity(FormatoDTO dto) {
-        Formato formato = new Formato();
-        formato.setNome(dto.nome());
-        formato.setGeometria(dto.geometria());
-        formato.setCargaRuptura(dto.cargaDeRuptura());
-        formato.setPrazoDeValidade(dto.prazoDeValidade());
-        formato.setPeso(dto.peso());
-        formato.setPreco(dto.preco());
-        return formato;
     }
 }

@@ -10,26 +10,26 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class FormatoRepository implements PanacheRepository<Formato> {
     public List<Formato> findByNome(String nome) {
-        return find("upper(formato.nome) LIKE upper(?1)", "%" + nome + "%").list();
+        return find("upper(nome) LIKE upper(?1)", "%" + nome + "%").list();
     }
 
     public List<Formato> findByGeometria(String geometria) {
-        return find("upper(formato.geometria) LIKE upper(?1)", "%" + geometria + "%").list();
+        return find("upper(geometria) LIKE upper(?1)", "%" + geometria + "%").list();
     }
 
     public List<Formato> findByCargaDeRuptura(Long cargaDeRuptura) {
-        return find("upper(formato.cargaDeRuptura) LIKE upper(?1)", "%" + cargaDeRuptura + "%").list();
+        return find("upper(cargaDeRuptura) LIKE upper(?1)", "%" + cargaDeRuptura + "%").list();
     }
 
     public List<Formato> findByPrazoDeValidade(Long prazoDeValidade) {
-        return find("upper(formato.prazoDeValidade) LIKE upper(?1)", "%" + prazoDeValidade + "%").list();
+        return find("upper(prazoDeValidade) LIKE upper(?1)", "%" + prazoDeValidade + "%").list();
     }
 
     public List<Formato> findByPeso(Double peso) {
-        return find("upper(formato.peso) LIKE upper(?1)", "%" + peso + "%").list();
+        return find("upper(peso) LIKE upper(?1)", "%" + peso + "%").list();
     }
 
     public List<Formato> findByPreco(BigDecimal preco) {
-        return find("upper(formato.preco) LIKE upper(?1)", "%" + preco + "%").list();
+        return find("upper(preco) LIKE upper(?1)", "%" + preco + "%").list();
     }
 }

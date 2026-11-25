@@ -9,6 +9,6 @@ public interface MarcaService {
     void update(Long id, Marca marca);
     void delete(Long id);
     Marca findById(Long id);
-    List<Marca>findByNome(String nome);
-    List<Marca>findAll();    
+    List<Marca> findByNome(String nome);
+    List<Marca> findAll();    
 }

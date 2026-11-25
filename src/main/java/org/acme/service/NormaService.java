@@ -9,6 +9,6 @@ public interface NormaService {
     void update(Long id, Norma norma);
     void delete(Long id);
     Norma findById(Long id);
-    List<Norma>findByCodigo(String codigo);
-    List<Norma>findAll();
+    List<Norma> findByCodigo(String codigo);
+    List<Norma> findAll();
 } 

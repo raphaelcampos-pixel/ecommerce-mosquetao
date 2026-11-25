@@ -6,7 +6,7 @@ import jakarta.ws.rs.core.Response;
 import java.math.BigDecimal;
 
 import org.acme.dto.TravaSegurancaDTO;
-import org.acme.dto.TravaSegurancaResponseDTO;
+import org.acme.mapper.TravaSegurancaMapper;
 import org.acme.model.TravaSeguranca;
 import org.acme.service.TravaSegurancaService;
 import jakarta.inject.Inject;
@@ -32,87 +32,87 @@ public class TravaSegurancaResource {
 
     @GET
     public Response listar() {
-        return Response.ok(service
-                .findAll()
-                .stream()
-                .map(TravaSegurancaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findAll()
+            .stream()
+            .map(TravaSegurancaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
     @Path("/{id}")
     public Response buscarPorId(@PathParam("id") Long id) {
-        return Response.ok(TravaSegurancaResponseDTO.valueOf(service.findById(id))).build();
+        return Response.ok(TravaSegurancaMapper.toResponseDTO(service.findById(id))).build();
     }
 
     @GET
-    @Path("/search/nome")
+    @Path("/trava-seguranca/nome")
     public Response buscarPorNome(@QueryParam("nomeTravaSeguranca") String nome) {
-        return Response.ok(service
-                .findByNome(nome)
-                .stream()
-                .map(TravaSegurancaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByNome(nome)
+            .stream()
+            .map(TravaSegurancaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET 
-    @Path ("/search/numeroPassos")
+    @Path ("/trava-seguranca/numeroPassos")
     public Response buscarPorNumeroPassos(@QueryParam("numeroPassos") Integer numeroPassos) {
-        return Response.ok(service
-                .findByNumeroPassos(numeroPassos)
-                .stream()
-                .map(TravaSegurancaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByNumeroPassos(numeroPassos)
+            .stream()
+            .map(TravaSegurancaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/cargaDeRuptura")
+    @Path("/trava-seguranca/cargaDeRuptura")
     public Response buscarPorCargaDeRuptura(@PathParam("cargaDeRuptura") Long cargaDeRuptura) {
-        return Response.ok(service
-                .findByCargaDeRuptura(cargaDeRuptura)
-                .stream()
-                .map(TravaSegurancaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByCargaDeRuptura(cargaDeRuptura)
+            .stream()
+            .map(TravaSegurancaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/prazoDeValidade")
+    @Path("/trava-seguranca/prazoDeValidade")
     public Response buscarPorPrazoDeValidade(@PathParam("prazoDeValidade") Long prazoDeValidade) {
-        return Response.ok(service
-                .findByPrazoDeValidade(prazoDeValidade)
-                .stream()
-                .map(TravaSegurancaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPrazoDeValidade(prazoDeValidade)
+            .stream()
+            .map(TravaSegurancaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/peso")
+    @Path("/trava-seguranca/peso")
     public Response buscarPorPeso(@PathParam("peso") Double peso) {
-        return Response.ok(service
-                .findByPeso(peso)
-                .stream()
-                .map(TravaSegurancaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPeso(peso)
+            .stream()
+            .map(TravaSegurancaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
-    @Path("/search/preco")
+    @Path("/trava-seguranca/preco")
     public Response buscarPorPreco(@PathParam("preco") BigDecimal preco) {
-        return Response.ok(service
-                .findByPreco(preco)
-                .stream()
-                .map(TravaSegurancaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByPreco(preco)
+            .stream()
+            .map(TravaSegurancaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @POST
     @Transactional
     public Response inserir(@Valid TravaSegurancaDTO dto) {
-        TravaSeguranca travaSeguranca = toEntity(dto);
+        TravaSeguranca travaSeguranca = TravaSegurancaMapper.toEntity(dto);
 
         service.create(travaSeguranca);
 
-        return Response.status(Response.Status.CREATED).entity(TravaSegurancaResponseDTO.valueOf(travaSeguranca))
+        return Response.status(Response.Status.CREATED).entity(TravaSegurancaMapper.toResponseDTO(travaSeguranca))
                 .build();
     }
 
@@ -120,7 +120,7 @@ public class TravaSegurancaResource {
     @Path("/{id}")
     @Transactional
     public Response atualizar(@PathParam("id") Long id, @Valid TravaSegurancaDTO dto) {
-        service.update(id, toEntity(dto));
+        service.update(id, TravaSegurancaMapper.toEntity(dto));
         return Response.noContent().build();
     }
 
@@ -129,16 +129,5 @@ public class TravaSegurancaResource {
     @Transactional
     public void deletar(@PathParam("id") Long id) {
         service.delete(id);
-    }
-
-    private TravaSeguranca toEntity(TravaSegurancaDTO dto) {
-        TravaSeguranca travaSeguranca = new TravaSeguranca();
-        travaSeguranca.setNome(dto.nome());
-        travaSeguranca.setNumeroPassos(dto.numeroPassos());
-        travaSeguranca.setCargaRuptura(dto.cargaDeRuptura());
-        travaSeguranca.setPrazoDeValidade(dto.prazoDeValidade());
-        travaSeguranca.setPeso(dto.peso());
-        travaSeguranca.setPreco(dto.preco());
-        return travaSeguranca;
     }
 }

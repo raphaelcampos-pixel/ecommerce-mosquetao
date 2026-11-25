@@ -10,6 +10,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped 
 public class NormaRepository implements PanacheRepository<Norma> {
      public List<Norma> findByCodigo(String codigo) {
-        return find("upper(norma.codigo) LIKE upper(?1) ", "%" + codigo + "%").list();
+        return find("upper(codigo) LIKE upper(?1) ", "%" + codigo + "%").list();
     }
 }

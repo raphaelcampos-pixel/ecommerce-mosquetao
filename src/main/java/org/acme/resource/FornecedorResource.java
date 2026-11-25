@@ -1,7 +1,7 @@
 package org.acme.resource;
 
 import org.acme.dto.FornecedorDTO;
-import org.acme.dto.FornecedorResponseDTO;
+import org.acme.mapper.FornecedorMapper;
 import org.acme.model.Fornecedor;
 import org.acme.service.FornecedorService;
 
@@ -30,64 +30,64 @@ public class FornecedorResource {
 
     @GET
     public Response listar() {
-        return Response.ok(service
-                .findAll()
-                .stream()
-                .map(FornecedorResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findAll()
+            .stream()
+            .map(FornecedorMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET
     @Path("/{id}")
     public Response buscarPorId(@PathParam("id") Long id) {
-        return Response.ok(FornecedorResponseDTO.valueOf(service.findById(id))).build();
+        return Response.ok(FornecedorMapper.toResponseDTO(service.findById(id))).build();
     }
 
     @GET
-    @Path("/search/nome")
+    @Path("/fornecedor/nome")
     public Response buscarPorNome(@QueryParam("nome") String nome) {
-        return Response.ok(service
-                .findByNome(nome)
-                .stream()
-                .map(FornecedorResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByNome(nome)
+            .stream()
+            .map(FornecedorMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET 
-    @Path ("/search/cnpj")
+    @Path ("/fornecedor/cnpj")
     public Response buscarPorCnpj(@QueryParam("cnpj") String cnpj) {
-        return Response.ok(service
-                .findByCnpj(cnpj)
-                .stream()
-                .map(FornecedorResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByCnpj(cnpj)
+            .stream()
+            .map(FornecedorMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET 
-    @Path ("/search/telefone")
+    @Path ("/fornecedor/telefone")
     public Response buscarPorTelefone(@QueryParam("telefone") String telefone) {
-        return Response.ok(service
-                .findByTelefone(telefone)
-                .stream()
-                .map(FornecedorResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findByTelefone(telefone)
+            .stream()
+            .map(FornecedorMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @POST
     @Transactional
     public Response inserir(@Valid FornecedorDTO dto) {
-        Fornecedor fornecedor = toEntity(dto);
+        Fornecedor fornecedor = FornecedorMapper.toEntity(dto);
 
         service.create(fornecedor);
 
-        return Response.status(Response.Status.CREATED).entity(FornecedorResponseDTO.valueOf(fornecedor)).build();
+        return Response.status(Response.Status.CREATED).entity(FornecedorMapper.toResponseDTO(fornecedor)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
     public Response atualizar(@PathParam("id") Long id, @Valid FornecedorDTO dto) {
-        service.update(id, toEntity(dto));
+        service.update(id, FornecedorMapper.toEntity(dto));
         return Response.noContent().build();
     }
 
@@ -96,13 +96,5 @@ public class FornecedorResource {
     @Transactional
     public void deletar(@PathParam("id") Long id) {
         service.delete(id);
-    }
-
-    private Fornecedor toEntity(FornecedorDTO dto) {
-        Fornecedor fornecedor = new Fornecedor();
-        fornecedor.setNome(dto.nome());
-        fornecedor.setCnpj(dto.cnpj());
-        fornecedor.setTelefone(dto.telefone());
-        return fornecedor;
     }
 }

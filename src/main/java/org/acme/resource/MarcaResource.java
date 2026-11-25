@@ -1,7 +1,7 @@
 package org.acme.resource;
 
 import org.acme.dto.MarcaDTO;
-import org.acme.dto.MarcaResponseDTO;
+import org.acme.mapper.MarcaMapper;
 import org.acme.model.Marca;
 import org.acme.service.MarcaService;
 
@@ -30,44 +30,44 @@ public class MarcaResource {
 
     @GET
     public Response listar() {
-        return Response.ok(service
-                .findAll()
-                .stream()
-                .map(MarcaResponseDTO::valueOf)
-                .toList()).build();
+        return Response.ok(
+            service.findAll()
+            .stream()
+            .map(MarcaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @GET 
     @Path("/{id}")
     public Response buscarPorId(@PathParam("id") Long id){
-        return Response.ok(MarcaResponseDTO.valueOf(service.findById(id))).build();
+        return Response.ok(MarcaMapper.toResponseDTO(service.findById(id))).build();
     }
 
     @GET 
-    @Path("/search/nome")
+    @Path("/marca/nome")
     public Response buscarPorNome(@QueryParam("nome") String nome){
-        return Response.ok(service
-                    .findByNome(nome)
-                    .stream()
-                    .map(MarcaResponseDTO::valueOf)
-                    .toList()).build();
+        return Response.ok(
+            service.findByNome(nome)
+            .stream()
+            .map(MarcaMapper::toResponseDTO)
+            .toList()).build();
     }
 
     @POST
     @Transactional 
     public Response inserir(@Valid MarcaDTO dto) {
-        Marca marca = toEntity(dto);
+        Marca marca = MarcaMapper.toEntity(dto);
 
         service.create(marca);
 
-        return Response.status(Response.Status.CREATED).entity(MarcaResponseDTO.valueOf(marca)).build();
+        return Response.status(Response.Status.CREATED).entity(MarcaMapper.toResponseDTO(marca)).build();
     }
 
     @PUT
     @Path("/{id}") 
     @Transactional 
     public Response atualizar(@PathParam("id") Long id, @Valid MarcaDTO dto){
-        service.update(id, toEntity(dto));
+        service.update(id, MarcaMapper.toEntity(dto));
         return Response.noContent().build();
     }
 
@@ -76,11 +76,5 @@ public class MarcaResource {
     @Transactional 
     public void deletar(@PathParam("id") Long id){
         service.delete(id);
-    }
-
-    private Marca toEntity(MarcaDTO dto){
-        Marca marca = new Marca();
-        marca.setNome(dto.nome());
-        return marca;
     }
 }

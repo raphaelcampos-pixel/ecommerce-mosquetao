@@ -10,6 +10,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class MarcaRepository implements PanacheRepository<Marca> {
     public List<Marca> findByNomeMarca(String nomeMarca) {
-        return find("upper(marca.nome) LIKE upper(?1)", "%" + nomeMarca + "%").list();
+        return find("upper(nome) LIKE upper(?1)", "%" + nomeMarca + "%").list();
     }
 }
