@@ -10,14 +10,14 @@ public class ModalidadeConverter implements AttributeConverter<Modalidade, Integ
     @Override
     public Integer convertToDatabaseColumn(Modalidade modalidade) {
         if(modalidade == null)
-            throw new IllegalArgumentException("Preencha o campo corretamente");
+            throw new IllegalArgumentException("Preencha o campo corretamente.");
         return modalidade.getId();
     }
     
     @Override
     public Modalidade convertToEntityAttribute(Integer id) {
         if(id == null)
-            throw new IllegalArgumentException("Preencha o campo corretamente");
+            throw new IllegalArgumentException("Preencha o campo corretamente.");
         return Modalidade.valueOf(id);
     }
 }

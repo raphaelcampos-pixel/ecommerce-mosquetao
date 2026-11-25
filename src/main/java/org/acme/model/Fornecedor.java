@@ -11,15 +11,6 @@ public class Fornecedor extends DefaultEntity {
     private String cnpj;
     private String telefone;
 
-    public Fornecedor() {
-    }
-
-    public Fornecedor(String nome, String cnpj, String telefone) {
-        this.nome = nome;
-        this.cnpj = cnpj;
-        this.telefone = telefone;
-    }
-
     public String getNome() {
         return nome;
     }
