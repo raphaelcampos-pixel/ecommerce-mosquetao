@@ -1,5 +1,7 @@
 package org.acme.dto;
 
+import java.math.BigDecimal;
+
 import org.acme.model.Material;
 import org.acme.model.Modalidade;
 
@@ -8,30 +10,29 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record MosquetaoDTO(
-                @NotBlank(message = "Preencha o campo 'nome' corretamente.") @Size(min = 2, message = "\nO nome deve ter no minimo 2 caracteres.")
+                @NotBlank(message = "O nome deve ser informado.") 
+                @Size(max = 12, message = "O campo 'nome' deve ter no maximo 12 caracteres.")
                 String nome,
 
-                @NotNull(message = "Preencha o campo 'formato' corretamente.")
-                Long formatoId,
+                @NotNull(message = "O preco deve ser informado.")
+                @Size(max = 10, message = "O campo 'preco' deve ter no maximo 10 caracteres.")
+                BigDecimal preco,
+                
+                FormatoDTO formato,
 
-                @NotNull(message = "Preencha o campo 'travaSeguranca' corretamente.")
-                Long travaSegurancaId,
+                TravaSegurancaDTO travaSeguranca,
 
-                @NotNull(message = "Preencha o campo 'gatilho' corretamente.")
-                Long gatilhoId,
+                GatilhoDTO gatilho,
 
-                @NotNull(message = "Preencha o campo 'marca' corretamente.")
-                Long marcaId,
+                MarcaDTO marca,
 
-                @NotNull(message = "Preencha o campo 'norma' corretamente.")
-                Long normaId,
+                NormaDTO norma,
 
-                @NotNull(message = "Preencha o campo 'fornecedor' corretamente.")
-                Long fornecedorId,
+                FornecedorDTO fornecedor,
 
                 @NotNull(message = "Informe ao menos um material.")
                 Material material,
 
-                @NotNull(message = "Preencha o campo 'modalidade' corretamente.")
+                @NotNull(message = "A modalidade deve ser informada.")
                 Modalidade modalidade) {
 }

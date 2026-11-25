@@ -2,20 +2,29 @@ package org.acme.service;
 
 import java.util.List;
 
+import org.acme.model.Material;
+import org.acme.model.Modalidade;
 import org.acme.model.Mosquetao;
-// import org.hibernate.cache.spi.support.AbstractReadWriteAccess.Item;
 
 public interface MosquetaoService {
     Mosquetao create(Mosquetao mosquetao); 
     void update(Long id, Mosquetao mosquetao);
     void delete(Long id);
     Mosquetao findById(Long id);
-    List<Mosquetao>findByNome(String nome);
-    List<Mosquetao>findByFormato(Integer formatoId);
-    List<Mosquetao>findByTravaDeSeguranca(Integer travaSegurancaId);
-    List<Mosquetao>findByGatilho(Integer gatilhoId);
-    List<Mosquetao>findByMarca(Integer marcaId);
-    List<Mosquetao>findByNorma(Integer normaId);
-    List<Mosquetao>findByFornecedor(Integer fornecedorId);
-    List<Mosquetao>findAll();
+    List<Mosquetao> findByNome(String nome);
+    List<Mosquetao> findByFormatoId(Long formatoId);
+    List<Mosquetao> findByFormato(String formato);
+    List<Mosquetao> findByTravaSegurancaId(Long travaSegurancaId);
+    List<Mosquetao> findByTravaSeguranca(String travaSeguranca);
+    List<Mosquetao> findByGatilhoId(Long gatilhoId);
+    List<Mosquetao> findByGatilho(String gatilho);
+    List<Mosquetao> findByMarcaId(Long marcaId);
+    List<Mosquetao> findByMarca(String marca);
+    List<Mosquetao> findByNormaId(Long normaId);
+    List<Mosquetao> findByNorma(String norma);
+    List<Mosquetao> findByFornecedorId(Long fornecedorId);
+    List<Mosquetao> findByFornecedor(String fornecedor);
+    List<Mosquetao> findByMaterial(Material material);
+    List<Mosquetao> findByModalidade(Modalidade modalidade);
+    List<Mosquetao> findAll();
 }

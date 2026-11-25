@@ -2,6 +2,8 @@ package org.acme.service;
 
 import java.util.List;
 
+import org.acme.model.Material;
+import org.acme.model.Modalidade;
 import org.acme.model.Mosquetao;
 import org.acme.repository.MosquetaoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,11 +30,17 @@ public class MosquetaoServiceImpl implements MosquetaoService {
         Mosquetao mosquetaoNovo = repository.findById(id);
         if (mosquetaoNovo == null)
             throw new RuntimeException(
-                    "O mosquetao nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar' o item.");
+                    "O mosquetao nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar' o item.");          
         mosquetaoNovo.setNome(mosquetao.getNome());
+        mosquetaoNovo.setPreco(mosquetao.getPreco());
+        mosquetaoNovo.setFormato(mosquetao.getFormato());
+        mosquetaoNovo.setTravaSeguranca(mosquetao.getTravaSeguranca());
+        mosquetaoNovo.setGatilho(mosquetao.getGatilho());
         mosquetaoNovo.setMarca(mosquetao.getMarca());
-        mosquetaoNovo.setFornecedor(mosquetao.getFornecedor());
         mosquetaoNovo.setNorma(mosquetao.getNorma());
+        mosquetaoNovo.setFornecedor(mosquetao.getFornecedor());
+        mosquetaoNovo.setMaterial(mosquetao.getMaterial());
+        mosquetaoNovo.setModalidade(mosquetao.getModalidade());
     }
 
     @Override
@@ -58,56 +66,77 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     }
 
     @Override
+    public List<Mosquetao> findByFormatoId(Long formatoId) {
+        return repository.findByFormatoId(formatoId);
+    }
+    
+    @Override
+    public List<Mosquetao> findByFormato(String formato) {
+        return repository.findByFormato(formato);
+    }
+    
+    @Override
+    public List<Mosquetao> findByTravaSegurancaId(Long travaSegurancaId) {
+        return repository.findByTravaSegurancaId(travaSegurancaId);
+    }
+    
+    @Override
+    public List<Mosquetao> findByTravaSeguranca(String travaSeguranca) {
+       return repository.findByTravaSeguranca(travaSeguranca);
+    }
+    
+    @Override
+    public List<Mosquetao> findByGatilhoId(Long gatilhoId) {
+        return repository.findByGatilhoId(gatilhoId);
+    }
+    
+    @Override
+    public List<Mosquetao> findByGatilho(String gatilho) {
+        return repository.findByGatilho(gatilho);
+    }
+    
+    @Override
+    public List<Mosquetao> findByMarcaId(Long marcaId) {
+        return repository.findByMarcaId(marcaId);
+    }
+    
+    @Override
+    public List<Mosquetao> findByMarca(String marca) {
+        return repository.findByMarca(marca);
+    }
+    
+    @Override
+    public List<Mosquetao> findByNormaId(Long normaId) {
+        return repository.findByNormaId(normaId);
+    }
+    
+    @Override
+    public List<Mosquetao> findByNorma(String norma) {
+        return repository.findByNorma(norma);
+    }
+    
+    @Override
+    public List<Mosquetao> findByFornecedorId(Long fornecedorId) {
+        return repository.findByFornecedorId(fornecedorId);
+    }
+    
+    @Override
+    public List<Mosquetao> findByFornecedor(String fornecedor) {
+        return repository.findByFornecedor(fornecedor);
+    }
+
+    @Override
+    public List<Mosquetao> findByMaterial(Material material) {
+        return repository.findByMaterial(material);
+    }
+
+    @Override
+    public List<Mosquetao> findByModalidade(Modalidade modalidade) {
+        return repository.findByModalidade(modalidade);
+    }
+    
+    @Override
     public List<Mosquetao> findAll() {
         return repository.listAll();
-    }
-
-    @Override
-    public List<Mosquetao> findByFormato(Integer formato) {
-        if (formato == null)
-            throw new NotFoundException(
-                    "O mosquetao nao pode ser encontrado.\nTente a pesquisa outra vez para filtrar pelo atributo 'formato'");
-        return repository.list("formato", formato);
-    }
-
-    @Override
-    public List<Mosquetao> findByTravaDeSeguranca(Integer travaSeguranca) {
-        if (travaSeguranca == null)
-            throw new NotFoundException(
-                    "O mosquetao nao pode ser encontrado.\nTente a pesquisa outra vez para filtrar pelo atributo 'travaSeguranca'");
-        return repository.list("travaSeguranca", travaSeguranca);
-    }
-
-    @Override
-    public List<Mosquetao> findByGatilho(Integer gatilho) {
-        if (gatilho == null)
-            throw new NotFoundException(
-                    "O mosquetao nao pode ser encontrado.\nTente a pesquisa outra vez para filtrar pelo atributo 'gatilho'");
-        return repository.list("gatilho", gatilho);
-
-    }
-
-    @Override
-    public List<Mosquetao> findByMarca(Integer marca) {
-        if (marca == null)
-            throw new NotFoundException(
-                    "O mosquetao nao pode ser encontrado.\nTente a pesquisa outra vez para filtrar pelo atributo 'marca'");
-        return repository.list("marca", marca);
-    }
-
-    @Override
-    public List<Mosquetao> findByNorma(Integer norma) {
-        if (norma == null)
-            throw new NotFoundException(
-                    "O mosquetao nao pode ser encontrado.\nTente a pesquisa outra vez para filtrar pelo atributo 'norma'");
-        return repository.list("norma", norma);
-    }
-
-    @Override
-    public List<Mosquetao> findByFornecedor(Integer fornecedor) {
-        if (fornecedor == null)
-            throw new NotFoundException(
-                    "O mosquetao nao pode ser encontrado.\nTente a pesquisa outra vez para filtrar pelo atributo 'fornecedor");
-        return repository.list("fornecedor", fornecedor);
     }
 }

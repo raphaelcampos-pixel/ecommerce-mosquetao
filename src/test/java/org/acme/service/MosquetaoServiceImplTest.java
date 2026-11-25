@@ -112,34 +112,34 @@ class MosquetaoServiceImplTest {
         assertEquals(List.of(mosquetao), service.findAll());
 
         repository.listResult = List.of(mosquetao);
-        assertEquals(List.of(mosquetao), service.findByFormato(1));
+        assertEquals(List.of(mosquetao), service.findByFormatoId(1L));
         assertEquals("formato", repository.lastQuery);
         assertEquals(1, repository.lastParams[0]);
-        assertEquals(List.of(mosquetao), service.findByTravaDeSeguranca(2));
+        assertEquals(List.of(mosquetao), service.findByTravaSegurancaId(2L));
         assertEquals("travaSeguranca", repository.lastQuery);
         assertEquals(2, repository.lastParams[0]);
-        assertEquals(List.of(mosquetao), service.findByGatilho(3));
+        assertEquals(List.of(mosquetao), service.findByGatilhoId(3L));
         assertEquals("gatilho", repository.lastQuery);
         assertEquals(3, repository.lastParams[0]);
-        assertEquals(List.of(mosquetao), service.findByMarca(4));
+        assertEquals(List.of(mosquetao), service.findByMarcaId(4L));
         assertEquals("marca", repository.lastQuery);
         assertEquals(4, repository.lastParams[0]);
-        assertEquals(List.of(mosquetao), service.findByNorma(5));
+        assertEquals(List.of(mosquetao), service.findByNormaId(5L));
         assertEquals("norma", repository.lastQuery);
         assertEquals(5, repository.lastParams[0]);
-        assertEquals(List.of(mosquetao), service.findByFornecedor(6));
+        assertEquals(List.of(mosquetao), service.findByFornecedorId(6L));
         assertEquals("fornecedor", repository.lastQuery);
         assertEquals(6, repository.lastParams[0]);
     }
 
     @Test
     void shouldThrowNotFoundWhenFilteringByNullRelatedEntityId() {
-        assertThrows(NotFoundException.class, () -> service.findByFormato(null));
-        assertThrows(NotFoundException.class, () -> service.findByTravaDeSeguranca(null));
-        assertThrows(NotFoundException.class, () -> service.findByGatilho(null));
-        assertThrows(NotFoundException.class, () -> service.findByMarca(null));
-        assertThrows(NotFoundException.class, () -> service.findByNorma(null));
-        assertThrows(NotFoundException.class, () -> service.findByFornecedor(null));
+        assertThrows(NotFoundException.class, () -> service.findByFormatoId(null));
+        assertThrows(NotFoundException.class, () -> service.findByTravaSegurancaId(null));
+        assertThrows(NotFoundException.class, () -> service.findByGatilhoId(null));
+        assertThrows(NotFoundException.class, () -> service.findByMarcaId(null));
+        assertThrows(NotFoundException.class, () -> service.findByNormaId(null));
+        assertThrows(NotFoundException.class, () -> service.findByFornecedorId(null));
     }
 
     private static Mosquetao criarMosquetao(String nome) {

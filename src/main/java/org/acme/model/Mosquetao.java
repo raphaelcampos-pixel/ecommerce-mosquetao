@@ -1,5 +1,7 @@
 package org.acme.model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -11,14 +13,17 @@ public class Mosquetao extends DefaultEntity {
     @Column(nullable = false)
     private String nome;
 
+    @Column(nullable = false)
+    private BigDecimal preco;
+
     @ManyToOne
     @JoinColumn(name = "Formato")
     private Formato formato;
-
+    
     @ManyToOne
     @JoinColumn(name = "TravaSeguranca")
     private TravaSeguranca travaSeguranca;
-
+    
     @ManyToOne
     @JoinColumn(name = "Gatilho")
     private Gatilho gatilho;
@@ -26,7 +31,7 @@ public class Mosquetao extends DefaultEntity {
     @ManyToOne
     @JoinColumn(name = "Marca")
     private Marca marca;
-
+    
     @ManyToOne
     @JoinColumn(name = "Norma")
     private Norma norma;
@@ -34,17 +39,25 @@ public class Mosquetao extends DefaultEntity {
     @ManyToOne
     @JoinColumn(name = "Fornecedor")
     private Fornecedor fornecedor;
-
+    
     private Material material;
-
+    
     private Modalidade modalidade;
-
+    
     public String getNome() {
         return nome;
     }
-
+    
     public void setNome(String nome) {
         this.nome = nome;
+    }
+    
+    public BigDecimal getPreco() {
+        return preco;
+    }
+
+    public void setPreco(BigDecimal preco) {
+        this.preco = preco;
     }
 
     public Formato getFormato() {
@@ -109,61 +122,5 @@ public class Mosquetao extends DefaultEntity {
 
     public void setModalidade(Modalidade modalidade) {
         this.modalidade = modalidade;
-    }
-
-    @Override
-    public String toString() {
-        return super.toString() + "Nome: " + getNome()
-                + "\nFormato: " + getFormato()
-                + "\nTravaSeguranca: " + getTravaSeguranca()
-                + "\nGatilho: " + getGatilho()
-                + "\nMarca: " + getMarca()
-                + "\nNorma:  " + getNorma()
-                + "\nFornecedor: " + getFornecedor();
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = super.hashCode();
-        result = prime * result + ((nome == null) ? 0 : nome.hashCode());
-        result = prime * result + ((formato == null) ? 0 : formato.hashCode());
-        result = prime * result + ((travaSeguranca == null) ? 0 : travaSeguranca.hashCode());
-        result = prime * result + ((gatilho == null) ? 0 : gatilho.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (!super.equals(obj))
-            return false;
-        if (getClass() != obj.getClass())
-            return false;
-        Mosquetao other = (Mosquetao) obj;
-        if (nome == null) {
-            if (other.nome != null)
-                return false;
-        } else if (!nome.equals(other.nome))
-            return false;
-        if (formato == null) {
-            if (other.formato != null)
-                return false;
-        } else if (!formato.equals(other.formato))
-            return false;
-        if (travaSeguranca == null) {
-            if (other.travaSeguranca != null)
-                return false;
-        } else if (!travaSeguranca.equals(other.travaSeguranca))
-            return false;
-        if (gatilho == null) {
-            if (other.gatilho != null)
-                return false;
-        } else if (!gatilho.equals(other.gatilho))
-            return false;
-        return true;
     }
 }

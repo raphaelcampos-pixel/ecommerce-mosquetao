@@ -1,9 +1,14 @@
 package org.acme.dto;
 
+import java.math.BigDecimal;
+
+import org.acme.model.Material;
+import org.acme.model.Modalidade;
 import org.acme.model.Mosquetao;
 
 public record MosquetaoResponseDTO(
         String nome,
+        BigDecimal preco,
         Long formatoId,
         String formato,
         Long travaSegurancaId,
@@ -15,11 +20,14 @@ public record MosquetaoResponseDTO(
         Long normaId,
         String norma,
         Long fornecedorId,
-        String fornecedor) {
+        String fornecedor,
+        Material material,
+        Modalidade modalidade) {
 
     public static MosquetaoResponseDTO valueOf(Mosquetao mosquetao) {
         return new MosquetaoResponseDTO(
                 mosquetao.getNome(),
+                mosquetao.getPreco(),
                 mosquetao.getFormato().getId(),
                 mosquetao.getFormato().getNome(),
                 mosquetao.getTravaSeguranca().getId(),
@@ -31,6 +39,8 @@ public record MosquetaoResponseDTO(
                 mosquetao.getNorma().getId(),
                 mosquetao.getNorma().getCodigo(),
                 mosquetao.getFornecedor().getId(),
-                mosquetao.getFornecedor().getNome());
+                mosquetao.getFornecedor().getNome(),
+                mosquetao.getMaterial(),
+                mosquetao.getModalidade());
     }
 }
