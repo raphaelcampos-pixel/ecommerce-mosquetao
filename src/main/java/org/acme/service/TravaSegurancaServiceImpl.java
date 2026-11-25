@@ -31,6 +31,11 @@ public class TravaSegurancaServiceImpl implements TravaSegurancaService {
             throw new RuntimeException(
                     "A trava-seguranca nao pode ser atualizada.\nTente a pesquisa outra vez para 'atualizar'.");
         travaSegurancaNovo.setNome(travaSeguranca.getNome());
+        travaSegurancaNovo.setNumeroPassos(travaSeguranca.getNumeroPassos());
+        travaSegurancaNovo.setCargaRuptura(travaSeguranca.getCargaRuptura());
+        travaSegurancaNovo.setPrazoDeValidade(travaSeguranca.getPrazoDeValidade());
+        travaSegurancaNovo.setPeso(travaSeguranca.getPeso());
+        travaSegurancaNovo.setPreco(travaSeguranca.getPreco());
     }
 
     @Override
