@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "resposta-eficiente-com-qualidade",
+  "version": "0.1.0",
+  "description": "Reduz tokens, chamadas desnecessárias e retrabalho sem perder precisão, segurança ou utilidade.",
+  "keywords": [
+    "produtividade",
+    "eficiência",
+    "qualidade",
+    "respostas",
+    "análise"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Resposta Eficiente com Qualidade",
+        "shortDescription": "Respostas precisas e úteis",
+        "longDescription": "Aplica um método prático para resolver tarefas com precisão e segurança, usando contexto e ferramentas com critério e evitando preâmbulos, redundâncias e retrabalho.",
+        "developerName": "Plugin privado",
+        "category": "Productivity",
+        "capabilities": [],
+        "defaultPrompt": "Aplique a abordagem Resposta Eficiente com Qualidade a esta tarefa."
+      }
+    }
+  }
+}
