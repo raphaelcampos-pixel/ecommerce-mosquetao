@@ -1,61 +1,90 @@
 package org.acme.service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
+import org.acme.exception.BusinessValidationException;
+import org.acme.exception.ViolationDetail;
+import org.acme.model.Endereco;
+import org.acme.model.ItemPedido;
+import org.acme.model.Mosquetao;
 import org.acme.model.Pedido;
-import org.acme.model.StatusPagamento;
+import org.acme.model.Usuario;
+import org.acme.repository.EnderecoRepository;
+import org.acme.repository.MosquetaoRepository;
 import org.acme.repository.PedidoRepository;
+import org.acme.repository.UsuarioRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.Response;
 
-@ApplicationScoped 
-public class PedidoServiceImpl implements PedidoService{
+@ApplicationScoped
+public class PedidoServiceImpl implements PedidoService {
 
-    @Inject 
+    @Inject
     PedidoRepository repository;
 
+    @Inject
+    UsuarioRepository usuarioRepository;
+
+    @Inject
+    EnderecoRepository enderecoRepository;
+
+    @Inject
+    MosquetaoRepository mosquetaoRepository;
+
     @Override
-    @Transactional 
+    @Transactional
     public Pedido create(Pedido pedido) {
+        resolverReferencias(pedido);
+        pedido.recalcularTotais();
         repository.persist(pedido);
         return pedido;
     }
 
     @Override
+    @Transactional
     public void update(Long id, Pedido pedido) {
-        Pedido pedidoNovo = repository.findById(id);
-        if(pedidoNovo == null)
-            throw new RuntimeException("O pedido nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.");
-        
+        Pedido pedidoNovo = findById(id);
+        resolverReferencias(pedido);
+
         pedidoNovo.setCodigoPed(pedido.getCodigoPed());
-        pedidoNovo.setQtdTotal(pedido.getQtdTotal());
-        pedidoNovo.setPrecoTotal(pedido.getPrecoTotal());
         pedidoNovo.setFrete(pedido.getFrete());
         pedidoNovo.setPorcentagemFrete(pedido.getPorcentagemFrete());
+        pedidoNovo.setUsuario(pedido.getUsuario());
+        pedidoNovo.setEndereco(pedido.getEndereco());
+
+        pedidoNovo.getItens().clear();
+        for (ItemPedido item : pedido.getItens()) {
+            pedidoNovo.adicionarItem(item);
+        }
+
+        pedidoNovo.recalcularTotais();
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-        if(!repository.deleteById(id))
-            throw new NotFoundException("O pedido nao pode ser deletado.\nTente a pesquisa outra vez para 'deletar'.");
+        if (!repository.deleteById(id)) {
+            throw new NotFoundException("Pedido nao encontrado para o id " + id + ".");
+        }
     }
 
     @Override
     public Pedido findById(Long id) {
         Pedido pedido = repository.findById(id);
-        if(pedido == null)
-            throw new NotFoundException("O pedido nao pode ser encontrado.\nTente a pesquisa novamente para buscar o 'id'.");
+        if (pedido == null) {
+            throw new NotFoundException("Pedido nao encontrado para o id " + id + ".");
+        }
         return pedido;
     }
 
     @Override
-    public List<Pedido> findByCodigoPed(String codigoPed) {
-        return repository.findByCodigoPed(codigoPed);
+    public List<Pedido> findByCodigoPed(String codigo) {
+        return repository.findByCodigoPed(codigo);
     }
 
     @Override
@@ -79,29 +108,85 @@ public class PedidoServiceImpl implements PedidoService{
     }
 
     @Override
+    public List<Pedido> findByUsuarioId(Long usuarioId) {
+        return repository.findByUsuarioId(usuarioId);
+    }
+
+    @Override
+    public List<Pedido> findByEnderecoId(Long enderecoId) {
+        return repository.findByEnderecoId(enderecoId);
+    }
+
+    @Override
     public List<Pedido> findAll() {
         return repository.listAll();
     }
 
-    @Override
-    public List<Pedido> findByCodigoPg(String codigoPg) {
-        return repository.findByCodigoPg(codigoPg);
-    }
+    private void resolverReferencias(Pedido pedido) {
+        if (pedido.getUsuario() == null || pedido.getUsuario().getId() == null) {
+            throw new BusinessValidationException(
+                    Response.Status.BAD_REQUEST,
+                    "O usuario do pedido deve ser informado.",
+                    List.of(new ViolationDetail("usuarioId", "Usuario nao informado.")));
+        }
 
-    @Override
-    public List<Pedido> findByValor(BigDecimal valor) {
-        return repository.findByValor(valor);
-    }
+        Usuario usuario = usuarioRepository.findById(pedido.getUsuario().getId());
+        if (usuario == null) {
+            throw new NotFoundException(
+                    "Usuario nao encontrado para o id " + pedido.getUsuario().getId() + ".");
+        }
 
-    @Override
-    public List<Pedido> findByData(LocalDateTime data) {
-        return repository.findByData(data);
-    }
+        if (pedido.getEndereco() == null || pedido.getEndereco().getId() == null) {
+            throw new BusinessValidationException(
+                    Response.Status.BAD_REQUEST,
+                    "O endereco de entrega deve ser informado.",
+                    List.of(new ViolationDetail("enderecoId", "Endereco nao informado.")));
+        }
 
-    @Override
-    public List<Pedido> findByStatusPg(StatusPagamento statusPg) {
-        return repository.findByStatusPagamento(statusPg);
-    }
+        Endereco endereco = enderecoRepository.findById(pedido.getEndereco().getId());
+        if (endereco == null) {
+            throw new NotFoundException(
+                    "Endereco nao encontrado para o id " + pedido.getEndereco().getId() + ".");
+        }
 
-    
+        if (endereco.getUsuario() == null || !usuario.getId().equals(endereco.getUsuario().getId())) {
+            throw new BusinessValidationException(
+                    Response.Status.BAD_REQUEST,
+                    "O endereco informado nao pertence ao usuario do pedido.",
+                    List.of(new ViolationDetail(
+                            "enderecoId",
+                            "O endereco de entrega deve pertencer ao usuario.")));
+        }
+
+        pedido.setUsuario(usuario);
+        pedido.setEndereco(endereco);
+
+        if (pedido.getItens() == null || pedido.getItens().isEmpty()) {
+            throw new BusinessValidationException(
+                    Response.Status.BAD_REQUEST,
+                    "O pedido deve ter ao menos um item.",
+                    List.of(new ViolationDetail("itens", "Nenhum item informado.")));
+        }
+
+        for (ItemPedido item : pedido.getItens()) {
+            if (item.getMosquetao() == null || item.getMosquetao().getId() == null) {
+                throw new BusinessValidationException(
+                        Response.Status.BAD_REQUEST,
+                        "O mosquetao do item deve ser informado.",
+                        List.of(new ViolationDetail("mosquetaoId", "Mosquetao nao informado.")));
+            }
+
+            Mosquetao mosquetao = mosquetaoRepository.findById(item.getMosquetao().getId());
+            if (mosquetao == null) {
+                throw new NotFoundException(
+                        "Mosquetao nao encontrado para o id " + item.getMosquetao().getId() + ".");
+            }
+
+            item.setMosquetao(mosquetao);
+            if (item.getPrecoUnit() == null) {
+                item.setPrecoUnit(mosquetao.getPreco());
+            }
+            item.setPedido(pedido);
+        }
+    }
 }

@@ -3,30 +3,22 @@ package org.acme.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import org.acme.model.StatusPagamento;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record BoletoDTO(
-    @NotNull (message = "O codigo deve ser informado.")
-    @Size (max = 20, message = "O campo 'codigo' deve ter no maximo 20 caracteres.")
-    String codigo,
+        @NotBlank(message = "O codigo de barras deve ser informado.")
+        @Size(max = 44, message = "O codigo de barras deve ter no maximo 44 caracteres.")
+        String codigoBarras,
 
-    @NotBlank (message = "O codigoBarras deve ser informado.")
-    @Size (max = 20, message = "O campo 'codigoBarras' deve ter no maximo 20 caracteres.")
-    String codigoBarras,
+        @Size(max = 40, message = "O codigo do pagamento deve ter no maximo 40 caracteres.")
+        String codigoPg,
 
-    @NotNull (message = "O valor deve ser informado.")
-    BigDecimal valor,
+        @NotNull(message = "O valor do pagamento deve ser informado.")
+        @Positive(message = "O valor do pagamento deve ser maior que zero.")
+        BigDecimal valor,
 
-    @NotNull (message = "A dataPg deve ser informada.")
-    @Size (max = 8, message = "O campo 'dataPg' deve ter no maximo 8 caracteres.")
-    LocalDateTime data,
-
-    @NotNull (message = "O statusPg deve ser informado.")
-    StatusPagamento statusPg
-) {
-    
+        LocalDateTime data) {
 }

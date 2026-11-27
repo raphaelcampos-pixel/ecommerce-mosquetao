@@ -2,6 +2,7 @@ package org.acme.resource;
 
 import org.acme.dto.UsuarioDTO;
 import org.acme.mapper.UsuarioMapper;
+import org.acme.model.Perfil;
 import org.acme.model.Usuario;
 import org.acme.service.UsuarioService;
 
@@ -31,10 +32,11 @@ public class UsuarioResource {
     @GET
     public Response listar() {
         return Response.ok(
-            service.findAll()
-            .stream()
-            .map(UsuarioMapper::toResponseDTO)
-            .toList()).build();
+                service.findAll()
+                        .stream()
+                        .map(UsuarioMapper::toResponseDTO)
+                        .toList())
+                .build();
     }
 
     @GET
@@ -44,81 +46,83 @@ public class UsuarioResource {
     }
 
     @GET
-    @Path("/usuario/login")
+    @Path("/login")
     public Response buscarPorLogin(@QueryParam("login") String login) {
         return Response.ok(
-            service.findByLogin(login)
-            .stream()
-            .map(UsuarioMapper::toResponseDTO)
-            .toList()).build();
+                service.findByLogin(login)
+                        .stream()
+                        .map(UsuarioMapper::toResponseDTO)
+                        .toList())
+                .build();
     }
 
     @GET
-    @Path("/usuario/senha")
-    public Response buscarPorSenha(@QueryParam("senha") String senha) {
-        return Response.ok(
-            service.findBySenha(senha)
-            .stream()
-            .map(UsuarioMapper::toResponseDTO)
-            .toList()).build();
-    }
-
-    @GET
-    @Path("/usuario/nome")
+    @Path("/nome")
     public Response buscarPorNome(@QueryParam("nome") String nome) {
         return Response.ok(
-            service.findByNome(nome)
-            .stream()
-            .map(UsuarioMapper::toResponseDTO)
-            .toList()).build();
+                service.findByNome(nome)
+                        .stream()
+                        .map(UsuarioMapper::toResponseDTO)
+                        .toList())
+                .build();
     }
 
     @GET
-    @Path("/usuario/cpf")
-
+    @Path("/cpf")
     public Response buscarPorCpf(@QueryParam("cpf") String cpf) {
         return Response.ok(
-            service.findByCpf(cpf)
-            .stream()
-            .map(UsuarioMapper::toResponseDTO)
-            .toList()).build();
+                service.findByCpf(cpf)
+                        .stream()
+                        .map(UsuarioMapper::toResponseDTO)
+                        .toList())
+                .build();
     }
 
     @GET
-    @Path("/usuario/email")
-
+    @Path("/email")
     public Response buscarPorEmail(@QueryParam("email") String email) {
         return Response.ok(
-            service.findByEmail(email)
-            .stream()
-            .map(UsuarioMapper::toResponseDTO)
-            .toList()).build();
+                service.findByEmail(email)
+                        .stream()
+                        .map(UsuarioMapper::toResponseDTO)
+                        .toList())
+                .build();
+    }
+
+    @GET
+    @Path("/perfil")
+    public Response buscarPorPerfil(@QueryParam("perfil") Perfil perfil) {
+        return Response.ok(
+                service.findByPerfil(perfil)
+                        .stream()
+                        .map(UsuarioMapper::toResponseDTO)
+                        .toList())
+                .build();
     }
 
     @POST
     @Transactional
     public Response inserir(@Valid UsuarioDTO dto) {
         Usuario usuario = UsuarioMapper.toEntity(dto);
+        Usuario criado = service.create(usuario);
 
-        service.create(usuario);
-
-        return Response.status(Response.Status.CREATED).entity(UsuarioMapper.toResponseDTO(usuario)).build();
+        return Response.status(Response.Status.CREATED)
+                .entity(UsuarioMapper.toResponseDTO(criado))
+                .build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
     public Response atualizar(@PathParam("id") Long id, @Valid UsuarioDTO dto) {
-
         service.update(id, UsuarioMapper.toEntity(dto));
-
         return Response.noContent().build();
     }
 
-    @DELETE 
+    @DELETE
     @Path("/{id}")
-    @Transactional 
-    public void deletar(@PathParam("id") Long id){
+    @Transactional
+    public void deletar(@PathParam("id") Long id) {
         service.delete(id);
-    }   
+    }
 }

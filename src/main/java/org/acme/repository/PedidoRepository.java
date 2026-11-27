@@ -1,51 +1,49 @@
 package org.acme.repository;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.acme.model.Pedido;
-import org.acme.model.StatusPagamento;
 
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 
-@ApplicationScoped 
+@ApplicationScoped
 public class PedidoRepository implements PanacheRepository<Pedido> {
 
-    public List<Pedido> findByCodigoPed(String codigoPed){
+    public List<Pedido> findByCodigoPed(String codigoPed) {
         return find("upper(codigoPed) LIKE upper(?1)", "%" + codigoPed + "%").list();
     }
 
-    public List<Pedido> findByQtdTotal(Integer qtdTotal){
-        return find("upper(qtdTotal) LIKE upper(?1)", "%" + qtdTotal + "%").list();
+    public List<Pedido> findByQtdTotal(Integer qtdTotal) {
+        return find("qtdTotal = ?1", qtdTotal).list();
     }
 
-    public List<Pedido> findByPrecoTotal(BigDecimal precoTotal){
-        return find("upper(precoTotal) LIKE upper(?1)", "%" + precoTotal + "%").list();
+    public List<Pedido> findByPrecoTotal(BigDecimal precoTotal) {
+        return find("precoTotal = ?1", precoTotal).list();
     }
 
-    public List<Pedido> findByFrete(Double frete){
-        return find("upper(frete) LIKE upper(?!)", "%" + frete + "%").list();
+    public List<Pedido> findByFrete(Double frete) {
+        return find("frete = ?1", frete).list();
     }
 
-    public List<Pedido> findByPorcentagemFrete(Integer porcentagemFrete){
-        return find("upper(porcentagemFrete) LIKE upper(?1)", "%" + porcentagemFrete + "%").list();
+    public List<Pedido> findByPorcentagemFrete(Integer porcentagemFrete) {
+        return find("porcentagemFrete = ?1", porcentagemFrete).list();
     }
 
-    public List<Pedido> findByCodigoPg(String codigoPg){
-        return find("upper(codigoPg) LIKE upper(?1)", "%" + codigoPg + "%").list();
+    public List<Pedido> findByUsuarioId(Long usuarioId) {
+        return find("usuario.id = ?1", usuarioId).list();
     }
 
-    public List<Pedido> findByValor(BigDecimal valor){
-        return find("upper(valor) LIKE upper(?1)","%" + valor + "%").list();
+    public List<Pedido> findByEnderecoId(Long enderecoId) {
+        return find("endereco.id = ?1", enderecoId).list();
     }
 
-    public List<Pedido> findByData(LocalDateTime data){
-        return find("upper(data) LIKE upper(?1)", "%" + data + "%").list();
+    public boolean existsByUsuarioId(Long usuarioId) {
+        return count("usuario.id = ?1", usuarioId) > 0;
     }
 
-    public List<Pedido> findByStatusPagamento(StatusPagamento statusPg){
-        return find("upper(statusPg) LIKE upper(?1)", "%" + statusPg + "%").list();
+    public boolean existsByEnderecoId(Long enderecoId) {
+        return count("endereco.id = ?1", enderecoId) > 0;
     }
 }

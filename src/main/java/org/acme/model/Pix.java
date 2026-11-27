@@ -1,13 +1,17 @@
 package org.acme.model;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
-public class Pix extends Pagamento{
+@DiscriminatorValue("PIX")
+public class Pix extends Pagamento {
+
     @Column(nullable = false)
     private String chave;
-    @Column(nullable = false)
+
+    @Column(name = "qr_code", nullable = false)
     private String qrCode;
 
     public String getChave() {

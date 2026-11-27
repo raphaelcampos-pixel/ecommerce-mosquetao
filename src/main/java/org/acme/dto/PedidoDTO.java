@@ -1,33 +1,35 @@
 package org.acme.dto;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.List;
 
-import org.acme.model.StatusPagamento;
-
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public record PedidoDTO(
-    @NotBlank (message = "O codigo deve ser informado.")
-    @Size (max = 20, message = "O campo 'codigo' deve ter no maximo 20 caracteres.")
-    String codigoPed,
+        @NotBlank(message = "O codigo do pedido deve ser informado.")
+        @Size(max = 20, message = "O campo 'codigoPed' deve ter no maximo 20 caracteres.")
+        String codigoPed,
 
-    @NotNull (message = "A qtdTotal deve ser informada.")
-    Integer qtdTotal,
+        @PositiveOrZero(message = "O frete nao pode ser negativo.")
+        Double frete,
 
-    @NotNull (message = "O precoTotal deve ser informado.")
-    BigDecimal precoTotal,
+        @Min(value = 0, message = "A porcentagem do frete nao pode ser negativa.")
+        @Max(value = 100, message = "A porcentagem do frete deve ser no maximo 100.")
+        Integer porcentagemFrete,
 
-    @NotNull (message = "O frete deve ser informado.")
-    @Size (min = 3, max = 10, message = "O campo 'frete' deve ter no maximo 10 caracteres.")
-    Double frete,
+        @NotNull(message = "O usuario do pedido deve ser informado.")
+        Long usuarioId,
 
-    @NotNull (message = "A porcentagemFrete deve ser informada.")
-    @Size (max = 3, message = "O campo 'porcentagemFrete' deve ter no maximo 20 caracteres.")
-    Integer porcentagemFrete,
+        @NotNull(message = "O endereco de entrega deve ser informado.")
+        Long enderecoId,
 
-    PagamentoDTO pagamento
-) {
-} 
+        @NotEmpty(message = "O pedido deve ter ao menos um item.")
+        @Valid
+        List<ItemPedidoDTO> itens) {
+}

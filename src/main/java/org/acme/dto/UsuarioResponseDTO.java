@@ -1,21 +1,16 @@
 package org.acme.dto;
 
-import org.acme.model.Usuario;
+import java.util.List;
+import java.util.Set;
+
+import org.acme.model.Perfil;
 
 public record UsuarioResponseDTO(
-    String login,
-    String senha,
-    String nome, 
-    String cpf,
-    String email
-) {
-    public static UsuarioResponseDTO valueOf(Usuario usuario){
-        return new UsuarioResponseDTO(
-            usuario.getLogin(),
-            usuario.getSenha(),
-            usuario.getNome(),
-            usuario.getCpf(),
-            usuario.getEmail()
-        );
-    }
+        Long id,
+        String login,
+        String nome,
+        String cpf,
+        String email,
+        Set<Perfil> perfis,
+        List<EnderecoResponseDTO> enderecos) {
 }
