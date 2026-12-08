@@ -12,10 +12,10 @@ Pagamento <|-- Boleto
 Pagamento <|-- Pix
 
 ' Associações de Mosquetao
-Mosquetao "*" --> "1" Modalidade
-Mosquetao "*" --> "1" Marca
-Mosquetao "*" --> "1" Material
-Mosquetao "*" --> "1" Fornecedor
+Mosquetao "*" o--> "1" Modalidade
+Mosquetao "*" o--> "1" Marca
+Mosquetao "*" o--> "1" Material
+Mosquetao "*" o--> "1" Fornecedor
 Mosquetao "*" o--> "1" Gatilho
 Mosquetao "*" o--> "1" Formato
 Mosquetao "*" o--> "1" TravaSeguranca
@@ -33,18 +33,17 @@ Pedido "1" *--> "0..*" Pagamento
 
 ' Associações de Usuário
 Usuario "1" *--> "*" Endereco
-Usuario "1" --> "*" Perfil
+Usuario "*" --> "*" Perfil
 
 ' Lista de desejos
 Usuario "1" --> "*" Favorito
-Mosquetao "1" --> "*" Favorito
+Mosquetao "1" <-- "*" Favorito
 
 
 class DefaultEntity {
     - id : Long
     - dataCriacao : LocalDateTime
     - dataAtualizacao : LocalDateTime
-    - versao : Integer
 }
 
 note top of DefaultEntity
@@ -53,7 +52,7 @@ note top of DefaultEntity
 end note
 
 class Formato {
-    # geometria : String
+    - geometria : String
 }
 
 class Fornecedor {
@@ -76,20 +75,20 @@ class Norma {
 }
 
 class TravaSeguranca {
-    # numeroPassos : Integer
+    - numeroPassos : Integer
 }
 
 class Gatilho {
-    # espessuraGatilho : Double
-    # tipoAbertura : String
+    - espessuraGatilho : Double
+    - tipoAbertura : String
 }
 
 abstract class Componente {
-    # nome : String
-    # cargaRuptura : Long
-    # peso : Double
-    # prazoDeValidade : Long
-    # preco : BigDecimal
+    - nome : String
+    - cargaRuptura : Long
+    - peso : Double
+    - prazoDeValidade : Long
+    - preco : BigDecimal
 }
 
 class Usuario {
@@ -101,8 +100,6 @@ class Usuario {
     - nome : String
     - cpf : String
     - email : String
-    - perfis : Set<Perfil>
-    - enderecos : List<Endereco>
 }
 
 class Pedido {
@@ -111,17 +108,11 @@ class Pedido {
     - precoTotal : BigDecimal
     - frete : Double
     - porcentagemFrete : Integer
-    - usuario : Usuario
-    - endereco : Endereco
-    - itens : List<ItemPedido>
-    - pagamentos : List<Pagamento>
 }
 
 class ItemPedido {
     - quantidade : Integer
     - precoUnit : BigDecimal
-    - pedido : Pedido
-    - mosquetao : Mosquetao
 }
 
 class Endereco {
@@ -130,12 +121,10 @@ class Endereco {
     - complemento : String
     - unidade : String
     - bairro : String
-    - usuario : Usuario
 }
 
 class Favorito {
-    - usuario : Usuario
-    - mosquetao : Mosquetao
+
 }
 
 note right of Favorito
@@ -146,8 +135,6 @@ abstract class Pagamento {
     - codigoPg : String
     - valor : BigDecimal
     - data : LocalDateTime
-    - statusPg : StatusPagamento
-    - pedido : Pedido
 }
 
 class Cartao {
@@ -165,29 +152,29 @@ class Pix {
 }
 
 enum Material {
-    + ALUMINIO (1)
-    + ACO (2)
-    + ZINCO (3)
-    + COMBINADO (4)
+    + ALUMINIO
+    + ACO 
+    + ZINCO 
+    + COMBINADO 
 }
 
 enum StatusPagamento {
-    + APROVADO (1)
-    + NEGADO (2)
-    + PENDENTE (3)
-    + VENCIDO (4)
+    + APROVADO
+    + NEGADO 
+    + PENDENTE
+    + VENCIDO
 }
 
 enum Modalidade {
-    + ALPINISMO (1)
-    + ESCALADA_ESPORTIVA (2)
-    + RAPEL (3)
+    + ALPINISMO 
+    + ESCALADA_ESPORTIVA
+    + RAPEL 
 }
 
 enum Perfil {
-    + BASICO (1)
-    + TECNICO (2)
-    + ADMIN (3)
+    + BASICO 
+    + TECNICO 
+    + ADMIN 
 }
 
 @enduml

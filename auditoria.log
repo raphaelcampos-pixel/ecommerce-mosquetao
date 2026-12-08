@@ -1,0 +1,2 @@
+2026-12-08 17:08:09,993 desktop-3vvv7bk C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe[15140] WARN  [org.acm.res.AuditoriaCrudFilter] (vert.x-eventloop-thread-1) crud recurso=/usuario operacao=listar metodo=GET id=- usuario=- status=401
+2026-12-08 17:09:37,366 desktop-3vvv7bk C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe[15140] INFO  [org.acm.res.AuditoriaCrudFilter] (executor-thread-7) crud recurso=/mosquetao operacao=listar metodo=GET id=- usuario=1 status=200
