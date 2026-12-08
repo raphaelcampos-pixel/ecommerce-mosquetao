@@ -1,5 +1,6 @@
 package org.acme.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonFormat.Shape;
 
@@ -34,5 +35,32 @@ public enum StatusPagamento {
                 return statusPg;
         }
         throw new BadRequestException("Pagamento indefinido: " + id);
+    }
+
+    @JsonCreator
+    public static StatusPagamento fromJson(Object valor) {
+        if (valor instanceof java.util.Map<?, ?> mapa) {
+            Object id = mapa.get("id");
+            if (id instanceof Number numero) {
+                return valueOf(numero.intValue());
+            }
+            Object label = mapa.get("label");
+            if (label != null) {
+                return fromText(label.toString());
+            }
+        }
+        if (valor instanceof Number numero) {
+            return valueOf(numero.intValue());
+        }
+        return fromText(String.valueOf(valor));
+    }
+
+    private static StatusPagamento fromText(String texto) {
+        for (StatusPagamento statusPg : StatusPagamento.values()) {
+            if (statusPg.name().equalsIgnoreCase(texto) || statusPg.label.equalsIgnoreCase(texto)) {
+                return statusPg;
+            }
+        }
+        throw new BadRequestException("Pagamento indefinido: " + texto);
     }
 }

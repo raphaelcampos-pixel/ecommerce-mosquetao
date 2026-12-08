@@ -20,6 +20,7 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     @Override
     @Transactional
     public Mosquetao create(Mosquetao mosquetao) {
+        resolverVinculos(mosquetao);
         repository.persist(mosquetao);
         return mosquetao;
     }
@@ -29,16 +30,16 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     public void update(Long id, Mosquetao mosquetao) {
         Mosquetao mosquetaoNovo = repository.findById(id);
         if (mosquetaoNovo == null)
-            throw new RuntimeException(
-                    "O mosquetao nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar' o item.");          
+            throw new NotFoundException(
+                    "O mosquetao nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar' o item.");
         mosquetaoNovo.setNome(mosquetao.getNome());
         mosquetaoNovo.setPreco(mosquetao.getPreco());
-        mosquetaoNovo.setFormato(mosquetao.getFormato());
-        mosquetaoNovo.setTravaSeguranca(mosquetao.getTravaSeguranca());
-        mosquetaoNovo.setGatilho(mosquetao.getGatilho());
-        mosquetaoNovo.setMarca(mosquetao.getMarca());
-        mosquetaoNovo.setNorma(mosquetao.getNorma());
-        mosquetaoNovo.setFornecedor(mosquetao.getFornecedor());
+        mosquetaoNovo.setFormato(repository.resolverReferencia(mosquetao.getFormato()));
+        mosquetaoNovo.setTravaSeguranca(repository.resolverReferencia(mosquetao.getTravaSeguranca()));
+        mosquetaoNovo.setGatilho(repository.resolverReferencia(mosquetao.getGatilho()));
+        mosquetaoNovo.setMarca(repository.resolverReferencia(mosquetao.getMarca()));
+        mosquetaoNovo.setNorma(repository.resolverReferencia(mosquetao.getNorma()));
+        mosquetaoNovo.setFornecedor(repository.resolverReferencia(mosquetao.getFornecedor()));
         mosquetaoNovo.setMaterial(mosquetao.getMaterial());
         mosquetaoNovo.setModalidade(mosquetao.getModalidade());
     }
@@ -67,7 +68,7 @@ public class MosquetaoServiceImpl implements MosquetaoService {
 
     @Override
     public List<Mosquetao> findByFormatoId(Long formatoId) {
-        return repository.findByFormatoId(formatoId);
+        return repository.findByFormatoId(exigirIdRelacionado(formatoId));
     }
     
     @Override
@@ -77,7 +78,7 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     
     @Override
     public List<Mosquetao> findByTravaSegurancaId(Long travaSegurancaId) {
-        return repository.findByTravaSegurancaId(travaSegurancaId);
+        return repository.findByTravaSegurancaId(exigirIdRelacionado(travaSegurancaId));
     }
     
     @Override
@@ -87,7 +88,7 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     
     @Override
     public List<Mosquetao> findByGatilhoId(Long gatilhoId) {
-        return repository.findByGatilhoId(gatilhoId);
+        return repository.findByGatilhoId(exigirIdRelacionado(gatilhoId));
     }
     
     @Override
@@ -97,7 +98,7 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     
     @Override
     public List<Mosquetao> findByMarcaId(Long marcaId) {
-        return repository.findByMarcaId(marcaId);
+        return repository.findByMarcaId(exigirIdRelacionado(marcaId));
     }
     
     @Override
@@ -107,7 +108,7 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     
     @Override
     public List<Mosquetao> findByNormaId(Long normaId) {
-        return repository.findByNormaId(normaId);
+        return repository.findByNormaId(exigirIdRelacionado(normaId));
     }
     
     @Override
@@ -117,7 +118,7 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     
     @Override
     public List<Mosquetao> findByFornecedorId(Long fornecedorId) {
-        return repository.findByFornecedorId(fornecedorId);
+        return repository.findByFornecedorId(exigirIdRelacionado(fornecedorId));
     }
     
     @Override
@@ -138,5 +139,21 @@ public class MosquetaoServiceImpl implements MosquetaoService {
     @Override
     public List<Mosquetao> findAll() {
         return repository.listAll();
+    }
+
+    private void resolverVinculos(Mosquetao mosquetao) {
+        mosquetao.setFormato(repository.resolverReferencia(mosquetao.getFormato()));
+        mosquetao.setTravaSeguranca(repository.resolverReferencia(mosquetao.getTravaSeguranca()));
+        mosquetao.setGatilho(repository.resolverReferencia(mosquetao.getGatilho()));
+        mosquetao.setMarca(repository.resolverReferencia(mosquetao.getMarca()));
+        mosquetao.setNorma(repository.resolverReferencia(mosquetao.getNorma()));
+        mosquetao.setFornecedor(repository.resolverReferencia(mosquetao.getFornecedor()));
+    }
+
+    private static Long exigirIdRelacionado(Long id) {
+        if (id == null) {
+            throw new NotFoundException("O identificador do filtro deve ser informado.");
+        }
+        return id;
     }
 }

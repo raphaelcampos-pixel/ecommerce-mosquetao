@@ -26,6 +26,7 @@ public class TravaSegurancaMapper {
             return null;
 
         return new TravaSegurancaResponseDTO(
+                travaSeguranca.getId(),
                 travaSeguranca.getNome(),
                 travaSeguranca.getNumeroPassos(),
                 travaSeguranca.getCargaRuptura(),

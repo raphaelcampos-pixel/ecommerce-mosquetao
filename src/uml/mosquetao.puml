@@ -1,9 +1,17 @@
 @startuml ecommerce-mosquetao
 skinparam groupInheritance 1
 
+' Herança de componentes
 Componente <|-- Gatilho
 Componente <|-- Formato
 Componente <|-- TravaSeguranca
+
+' Herança de pagamentos
+Pagamento <|-- Cartao
+Pagamento <|-- Boleto
+Pagamento <|-- Pix
+
+' Associações de Mosquetao
 Mosquetao "*" --> "1" Modalidade
 Mosquetao "*" --> "1" Marca
 Mosquetao "*" --> "1" Material
@@ -11,22 +19,26 @@ Mosquetao "*" --> "1" Fornecedor
 Mosquetao "*" o--> "1" Gatilho
 Mosquetao "*" o--> "1" Formato
 Mosquetao "*" o--> "1" TravaSeguranca
-Mosquetao "1" <-- "*" ItemPedido
 Mosquetao "*" --> "1" Norma
+Mosquetao "1" <-- "*" ItemPedido
+
+' Associações de Pagamento
 Pagamento --> StatusPagamento
-Pagamento <|-- Cartao
-Pagamento <|-- Boleto
-Pagamento <|-- Pix
+
+' Associações de Pedido
 Pedido "*" --> "1" Endereco
+Pedido "*" --> "1" Usuario
 Pedido "1" *--> "*" ItemPedido
 Pedido "1" *--> "0..*" Pagamento
-Pedido "*" --> "1" Usuario
-Usuario "1" *--> "*" Endereco
-Usuario --> Perfil
 
-component comentario [
-DefaultEntity é pai de todas as classes entidades
-]
+' Associações de Usuário
+Usuario "1" *--> "*" Endereco
+Usuario "1" --> "*" Perfil
+
+' Lista de desejos
+Usuario "1" --> "*" Favorito
+Mosquetao "1" --> "*" Favorito
+
 
 class DefaultEntity {
     - id : Long
@@ -34,6 +46,11 @@ class DefaultEntity {
     - dataAtualizacao : LocalDateTime
     - versao : Integer
 }
+
+note top of DefaultEntity
+  @MappedSuperclass: superclasse de todas as entidades
+  (id, dataCriacao, dataAtualizacao, versao)
+end note
 
 class Formato {
     # geometria : String
@@ -46,8 +63,8 @@ class Fornecedor {
 }
 
 class Mosquetao {
-    # nome : String
-    # preco : BigDecimal
+    - nome : String
+    - preco : BigDecimal
 }
 
 class Marca {
@@ -63,24 +80,29 @@ class TravaSeguranca {
 }
 
 class Gatilho {
-    # espessuraGatilho: Double
-    # tipoAbertura: String
+    # espessuraGatilho : Double
+    # tipoAbertura : String
 }
 
 abstract class Componente {
     # nome : String
-    # cargaDeRuptura : Long
-    # peso : Double;
-    # prazoValidade : Long
+    # cargaRuptura : Long
+    # peso : Double
+    # prazoDeValidade : Long
     # preco : BigDecimal
 }
 
 class Usuario {
+    - versaoConta : Long
     - login : String
     - senha : String
-    - nome : Srting
+    - recuperacaoSenhaHash : String
+    - recuperacaoSenhaExpiraEm : Instant
+    - nome : String
     - cpf : String
     - email : String
+    - perfis : Set<Perfil>
+    - enderecos : List<Endereco>
 }
 
 class Pedido {
@@ -89,12 +111,17 @@ class Pedido {
     - precoTotal : BigDecimal
     - frete : Double
     - porcentagemFrete : Integer
-    - pagamentos : List <Pagamento>
+    - usuario : Usuario
+    - endereco : Endereco
+    - itens : List<ItemPedido>
+    - pagamentos : List<Pagamento>
 }
 
 class ItemPedido {
     - quantidade : Integer
     - precoUnit : BigDecimal
+    - pedido : Pedido
+    - mosquetao : Mosquetao
 }
 
 class Endereco {
@@ -103,53 +130,64 @@ class Endereco {
     - complemento : String
     - unidade : String
     - bairro : String
+    - usuario : Usuario
 }
 
-abstract class Pagamento{
+class Favorito {
+    - usuario : Usuario
+    - mosquetao : Mosquetao
+}
+
+note right of Favorito
+  Restrição única (usuario_id, mosquetao_id)
+end note
+
+abstract class Pagamento {
     - codigoPg : String
     - valor : BigDecimal
     - data : LocalDateTime
     - statusPg : StatusPagamento
+    - pedido : Pedido
 }
 
-class Cartao{
+class Cartao {
     - marca : String
     - qtdParcelas : Integer
 }
 
-class Boleto{
+class Boleto {
     - codigoBarras : String
 }
 
-class Pix{
+class Pix {
     - chave : String
     - qrCode : String
 }
 
-enum Material{
-    + ALUMINIO
-    + ACO
-    + ZNCO
-    + COMBINADA
+enum Material {
+    + ALUMINIO (1)
+    + ACO (2)
+    + ZINCO (3)
+    + COMBINADO (4)
 }
 
-enum StatusPagamento{
-    + APROVADO
-    + NEGADO
-    + PENDENTE
-    + VENCIDO
+enum StatusPagamento {
+    + APROVADO (1)
+    + NEGADO (2)
+    + PENDENTE (3)
+    + VENCIDO (4)
 }
 
 enum Modalidade {
-    + ALPINISMO
-    + ESCALADA_ESPORTIVA
-    + RAPEL
+    + ALPINISMO (1)
+    + ESCALADA_ESPORTIVA (2)
+    + RAPEL (3)
 }
 
 enum Perfil {
-    + BASICO
-    + TECNICO
-    + ADMIN
+    + BASICO (1)
+    + TECNICO (2)
+    + ADMIN (3)
 }
 
 @enduml

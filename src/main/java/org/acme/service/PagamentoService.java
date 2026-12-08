@@ -16,6 +16,8 @@ public interface PagamentoService {
     Pagamento buscarPorId(Long id);
 
     Pagamento atualizarStatus(Long pagamentoId, StatusPagamento novoStatus);
+    <T extends Pagamento> T buscarPendenteParaEdicao(Long id, Class<T> tipo);
+    void removerTentativa(Long id, Class<? extends Pagamento> tipo);
 
     List<Pagamento> findByStatus(StatusPagamento statusPg);
 

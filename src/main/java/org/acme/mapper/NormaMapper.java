@@ -21,6 +21,7 @@ public class NormaMapper {
             return null;
 
         return new NormaResponseDTO(
+                norma.getId(),
                 norma.getCodigo()
         );
     }

@@ -29,9 +29,8 @@ public class GatilhoServiceImpl implements GatilhoService {
     public void update(Long id, Gatilho gatilho) {
         Gatilho gatilhoNovo = repository.findById(id);
         if (gatilhoNovo == null)
-            throw new RuntimeException(
+            throw new NotFoundException(
                     "O gatilho nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.");
-        gatilhoNovo.setId(gatilho.getId());
         gatilhoNovo.setNome(gatilho.getNome());
         gatilhoNovo.setEspessuraGatilho(gatilho.getEspessuraGatilho());
         gatilhoNovo.setTipoAbertura(gatilho.getTipoAbertura());

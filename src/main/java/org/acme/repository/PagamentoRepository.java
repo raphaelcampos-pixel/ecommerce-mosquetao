@@ -14,6 +14,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class PagamentoRepository implements PanacheRepository<Pagamento> {
 
+    public Long findPedidoId(Long pagamentoId) {
+        return getEntityManager().createQuery(
+                "select p.pedido.id from Pagamento p where p.id = :id", Long.class)
+                .setParameter("id", pagamentoId)
+                .getSingleResultOrNull();
+    }
+
     public List<Pagamento> findByPedido(Long pedidoId) {
         return find("pedido.id = ?1 order by data desc", pedidoId).list();
     }

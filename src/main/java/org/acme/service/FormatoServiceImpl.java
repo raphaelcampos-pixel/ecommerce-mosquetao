@@ -29,7 +29,7 @@ public class FormatoServiceImpl implements FormatoService {
     public void update(Long id, Formato formato) {
         Formato formatoNovo = repository.findById(id);
         if (formatoNovo == null)
-            throw new RuntimeException(
+            throw new NotFoundException(
                     "O formato nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.");
         formatoNovo.setNome(formato.getNome());
         formatoNovo.setGeometria(formato.getGeometria());

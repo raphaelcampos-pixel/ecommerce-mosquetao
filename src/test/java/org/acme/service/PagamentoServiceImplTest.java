@@ -44,6 +44,7 @@ class PagamentoServiceImplTest {
 
         pedido = new Pedido();
         pedido.setId(1L);
+        pedido.setPrecoTotal(new BigDecimal("120.00"));
         pedidoRepository.add(pedido);
     }
 
@@ -55,6 +56,7 @@ class PagamentoServiceImplTest {
 
         assertSame(boleto, result);
         assertEquals(StatusPagamento.PENDENTE, boleto.getStatusPg());
+        assertEquals(new BigDecimal("120.00"), boleto.getValor());
         assertNotNull(boleto.getData());
         assertSame(pedido, boleto.getPedido());
         assertTrue(pedido.getPagamentos().contains(boleto));
@@ -117,6 +119,7 @@ class PagamentoServiceImplTest {
     void shouldRejectChangingApprovedPayment() {
         Boleto aprovado = boleto("BOL-1", "123");
         aprovado.setStatusPg(StatusPagamento.APROVADO);
+        pedido.adicionarPagamento(aprovado);
         pagamentoRepository.add(aprovado);
 
         BusinessValidationException exception = assertThrows(BusinessValidationException.class,
@@ -152,6 +155,27 @@ class PagamentoServiceImplTest {
         assertThrows(NotFoundException.class, () -> service.listarPorPedido(99L));
     }
 
+    @Test
+    void shouldRejectApprovalWhenOrderTotalChanged() {
+        Boleto tentativa = service.registrarTentativa(1L, boleto("BOL-1", "123"));
+        pedido.setPrecoTotal(new BigDecimal("125.00"));
+
+        BusinessValidationException exception = assertThrows(BusinessValidationException.class,
+                () -> service.atualizarStatus(tentativa.getId(), StatusPagamento.APROVADO));
+
+        assertEquals(409, exception.getStatus().getStatusCode());
+        assertEquals(StatusPagamento.PENDENTE, tentativa.getStatusPg());
+    }
+
+    @Test
+    void shouldRejectReusingExpiredAttempt() {
+        Boleto tentativa = service.registrarTentativa(1L, boleto("BOL-1", "123"));
+        service.atualizarStatus(tentativa.getId(), StatusPagamento.VENCIDO);
+
+        assertThrows(BusinessValidationException.class,
+                () -> service.atualizarStatus(tentativa.getId(), StatusPagamento.PENDENTE));
+    }
+
     private static Boleto boleto(String codigoPg, String codigoBarras) {
         Boleto boleto = new Boleto();
         boleto.setCodigoPg(codigoPg);
@@ -171,6 +195,11 @@ class PagamentoServiceImplTest {
         @Override
         public Pedido findById(Long id) {
             return pedidos.get(id);
+        }
+
+        @Override
+        public Pedido findByIdComBloqueio(Long id) {
+            return findById(id);
         }
     }
 
@@ -193,6 +222,12 @@ class PagamentoServiceImplTest {
         @Override
         public Pagamento findById(Long id) {
             return pagamentos.get(id);
+        }
+
+        @Override
+        public Long findPedidoId(Long pagamentoId) {
+            Pagamento pagamento = pagamentos.get(pagamentoId);
+            return pagamento == null ? null : pagamento.getPedido().getId();
         }
 
         @Override

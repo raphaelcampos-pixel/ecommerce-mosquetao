@@ -30,6 +30,5 @@ public record PedidoDTO(
         Long enderecoId,
 
         @NotEmpty(message = "O pedido deve ter ao menos um item.")
-        @Valid
-        List<ItemPedidoDTO> itens) {
+        List<@NotNull @Valid ItemPedidoDTO> itens) {
 }

@@ -1,11 +1,13 @@
 package org.acme.resource;
 
+import org.acme.dto.UsuarioComPerfilDTO;
 import org.acme.dto.UsuarioDTO;
 import org.acme.mapper.UsuarioMapper;
 import org.acme.model.Perfil;
 import org.acme.model.Usuario;
 import org.acme.service.UsuarioService;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -22,6 +24,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/usuario")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class UsuarioResource {
@@ -105,6 +109,18 @@ public class UsuarioResource {
     public Response inserir(@Valid UsuarioDTO dto) {
         Usuario usuario = UsuarioMapper.toEntity(dto);
         Usuario criado = service.create(usuario);
+
+        return Response.status(Response.Status.CREATED)
+                .entity(UsuarioMapper.toResponseDTO(criado))
+                .build();
+    }
+
+    @POST
+    @Path("/perfil/{perfil}")
+    @Transactional
+    public Response inserirComPerfil(@PathParam("perfil") String perfil, @Valid UsuarioComPerfilDTO dto) {
+        Perfil perfilSelecionado = Perfil.fromPath(perfil);
+        Usuario criado = service.create(UsuarioMapper.toEntity(dto, perfilSelecionado));
 
         return Response.status(Response.Status.CREATED)
                 .entity(UsuarioMapper.toResponseDTO(criado))

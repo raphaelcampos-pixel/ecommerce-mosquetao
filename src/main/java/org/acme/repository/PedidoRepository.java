@@ -11,6 +11,20 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class PedidoRepository implements PanacheRepository<Pedido> {
 
+    public Pedido findByIdComBloqueio(Long id) {
+        // Bloqueia a linha do pedido antes de carregar itens e pagamentos.
+        Long bloqueado = (Long) getEntityManager()
+                .createNativeQuery("select id from pedido where id = :id for no key update", Long.class)
+                .setParameter("id", id)
+                .getSingleResultOrNull();
+        return bloqueado == null ? null : findById(bloqueado);
+    }
+
+    public boolean existsByCodigoPed(String codigo, Long excluido) {
+        return excluido == null ? count("codigoPed", codigo) > 0
+                : count("codigoPed = ?1 and id <> ?2", codigo, excluido) > 0;
+    }
+
     public List<Pedido> findByCodigoPed(String codigoPed) {
         return find("upper(codigoPed) LIKE upper(?1)", "%" + codigoPed + "%").list();
     }
@@ -32,7 +46,7 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
     }
 
     public List<Pedido> findByUsuarioId(Long usuarioId) {
-        return find("usuario.id = ?1", usuarioId).list();
+        return find("usuario.id = ?1 order by id desc", usuarioId).list();
     }
 
     public List<Pedido> findByEnderecoId(Long enderecoId) {

@@ -9,9 +9,14 @@ import org.acme.dto.TravaSegurancaDTO;
 import org.acme.mapper.TravaSegurancaMapper;
 import org.acme.model.TravaSeguranca;
 import org.acme.service.TravaSegurancaService;
+
+import java.net.URI;
+
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -23,6 +28,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 
 @Path("/trava-seguranca")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class TravaSegurancaResource {
@@ -107,19 +114,21 @@ public class TravaSegurancaResource {
 
     @POST
     @Transactional
-    public Response inserir(@Valid TravaSegurancaDTO dto) {
+    public Response inserir(
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid TravaSegurancaDTO dto) {
         TravaSeguranca travaSeguranca = TravaSegurancaMapper.toEntity(dto);
 
         service.create(travaSeguranca);
 
-        return Response.status(Response.Status.CREATED).entity(TravaSegurancaMapper.toResponseDTO(travaSeguranca))
-                .build();
+        return Response.created(URI.create("/trava-seguranca/" + travaSeguranca.getId()))
+                .entity(TravaSegurancaMapper.toResponseDTO(travaSeguranca)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
-    public Response atualizar(@PathParam("id") Long id, @Valid TravaSegurancaDTO dto) {
+    public Response atualizar(@PathParam("id") Long id,
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid TravaSegurancaDTO dto) {
         service.update(id, TravaSegurancaMapper.toEntity(dto));
         return Response.noContent().build();
     }

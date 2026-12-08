@@ -7,11 +7,15 @@ import org.acme.mapper.FormatoMapper;
 import org.acme.model.Formato;
 import org.acme.service.FormatoService;
 
+import java.net.URI;
+
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -23,6 +27,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 
 @Path("/formato")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class FormatoResource {
@@ -107,18 +113,21 @@ public class FormatoResource {
 
     @POST
     @Transactional
-    public Response inserir(@Valid FormatoDTO dto) {
+    public Response inserir(
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid FormatoDTO dto) {
         Formato formato = FormatoMapper.toEntity(dto);
 
         service.create(formato);
 
-        return Response.status(Response.Status.CREATED).entity(FormatoMapper.toResponseDTO(formato)).build();
+        return Response.created(URI.create("/formato/" + formato.getId()))
+                .entity(FormatoMapper.toResponseDTO(formato)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
-    public Response atualizar(@PathParam("id") Long id, @Valid FormatoDTO dto) {
+    public Response atualizar(@PathParam("id") Long id,
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid FormatoDTO dto) {
         service.update(id, FormatoMapper.toEntity(dto));
         return Response.noContent().build();
     }

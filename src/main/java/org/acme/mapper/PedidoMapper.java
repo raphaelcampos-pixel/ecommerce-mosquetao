@@ -56,6 +56,8 @@ public class PedidoMapper {
                 pedido.getUsuario() != null ? pedido.getUsuario().getNome() : null,
                 pedido.getEndereco() != null ? pedido.getEndereco().getId() : null,
                 pedido.getEndereco() != null ? pedido.getEndereco().getLogradouro() : null,
+                pedido.getDataCriacao(),
+                pedido.possuiPagamentoAprovado(),
                 pedido.getItens().stream().map(ItemPedidoMapper::toResponseDTO).toList(),
                 pedido.getPagamentos().stream().map(PagamentoMapper::toResponseDTO).toList());
     }

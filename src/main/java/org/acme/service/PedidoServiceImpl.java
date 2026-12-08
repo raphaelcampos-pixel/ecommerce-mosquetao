@@ -1,6 +1,7 @@
 package org.acme.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.acme.exception.BusinessValidationException;
@@ -39,8 +40,10 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     @Transactional
     public Pedido create(Pedido pedido) {
+        validarCodigo(pedido.getCodigoPed(), null);
         resolverReferencias(pedido);
         pedido.recalcularTotais();
+        pedido.setDataCriacao(LocalDateTime.now());
         repository.persist(pedido);
         return pedido;
     }
@@ -48,7 +51,9 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     @Transactional
     public void update(Long id, Pedido pedido) {
-        Pedido pedidoNovo = findById(id);
+        Pedido pedidoNovo = buscarBloqueado(id);
+        exigirEditavel(pedidoNovo);
+        validarCodigo(pedido.getCodigoPed(), id);
         resolverReferencias(pedido);
 
         pedidoNovo.setCodigoPed(pedido.getCodigoPed());
@@ -68,9 +73,9 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     @Transactional
     public void delete(Long id) {
-        if (!repository.deleteById(id)) {
-            throw new NotFoundException("Pedido nao encontrado para o id " + id + ".");
-        }
+        Pedido pedido = buscarBloqueado(id);
+        exigirEditavel(pedido);
+        repository.delete(pedido);
     }
 
     @Override
@@ -183,10 +188,30 @@ public class PedidoServiceImpl implements PedidoService {
             }
 
             item.setMosquetao(mosquetao);
-            if (item.getPrecoUnit() == null) {
-                item.setPrecoUnit(mosquetao.getPreco());
-            }
+            item.setPrecoUnit(mosquetao.getPreco());
             item.setPedido(pedido);
+        }
+    }
+
+    private Pedido buscarBloqueado(Long id) {
+        Pedido pedido = repository.findByIdComBloqueio(id);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido nao encontrado para o id " + id + ".");
+        }
+        return pedido;
+    }
+
+    static void exigirEditavel(Pedido pedido) {
+        if (pedido.possuiPagamentoAprovado()) {
+            throw new BusinessValidationException(Response.Status.CONFLICT,
+                    "Pedido ja pago nao pode ser alterado ou removido.", List.of());
+        }
+    }
+
+    private void validarCodigo(String codigo, Long id) {
+        if (repository.existsByCodigoPed(codigo, id)) {
+            throw new BusinessValidationException(Response.Status.CONFLICT, "O codigo do pedido ja esta em uso.",
+                    List.of(new ViolationDetail("codigoPed", "O codigo do pedido deve ser unico.")));
         }
     }
 }

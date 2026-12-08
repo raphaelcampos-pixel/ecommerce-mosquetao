@@ -1,5 +1,6 @@
 package org.acme.model;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -13,23 +14,34 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Version;
 
 @Entity
 public class Usuario extends DefaultEntity {
 
-    @Column(nullable = false, unique = true)
+    @Version
+    @Column(name = "versao_conta")
+    private Long versaoConta;
+
+    @Column(name = "login", nullable = false, unique = true)
     private String login;
 
-    @Column(nullable = false)
+    @Column(name = "senha", nullable = false)
     private String senha;
 
-    @Column(nullable = false)
+    @Column(name = "recuperacao_senha_hash", length = 64, unique = true)
+    private String recuperacaoSenhaHash;
+
+    @Column(name = "recuperacao_senha_expira_em")
+    private Instant recuperacaoSenhaExpiraEm;
+
+    @Column(name = "nome", nullable = false)
     private String nome;
 
-    @Column(nullable = false, unique = true, length = 11)
+    @Column(name = "cpf", nullable = false, unique = true, length = 11)
     private String cpf;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -48,12 +60,33 @@ public class Usuario extends DefaultEntity {
         this.login = login;
     }
 
+    public Long getVersaoConta() {
+        return versaoConta;
+    }
+
+    public void setVersaoConta(Long versaoConta) {
+        this.versaoConta = versaoConta;
+    }
+
     public String getSenha() {
         return senha;
     }
 
     public void setSenha(String senha) {
         this.senha = senha;
+    }
+
+    public Instant getRecuperacaoSenhaExpiraEm() {
+        return recuperacaoSenhaExpiraEm;
+    }
+
+    public void definirRecuperacaoSenha(String hash, Instant expiraEm) {
+        recuperacaoSenhaHash = hash;
+        recuperacaoSenhaExpiraEm = expiraEm;
+    }
+
+    public void limparRecuperacaoSenha() {
+        definirRecuperacaoSenha(null, null);
     }
 
     public String getNome() {

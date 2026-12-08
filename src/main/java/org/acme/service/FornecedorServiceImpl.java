@@ -28,9 +28,8 @@ public class FornecedorServiceImpl implements FornecedorService {
     public void update(Long id, Fornecedor fornecedor) {
         Fornecedor fornecedorNovo = repository.findById(id);
         if (fornecedorNovo == null)
-            throw new RuntimeException(
+            throw new NotFoundException(
                     "O fornecedor nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar'.");
-        fornecedorNovo.setId(fornecedor.getId());
         fornecedorNovo.setNome(fornecedor.getNome());
         fornecedorNovo.setCnpj(fornecedor.getCnpj());
         fornecedorNovo.setTelefone(fornecedor.getTelefone());

@@ -27,6 +27,7 @@ public class GatilhoMapper {
             return null;
 
         return new GatilhoResponseDTO(
+                gatilho.getId(),
                 gatilho.getNome(),
                 gatilho.getEspessuraGatilho(),
                 gatilho.getTipoAbertura(),

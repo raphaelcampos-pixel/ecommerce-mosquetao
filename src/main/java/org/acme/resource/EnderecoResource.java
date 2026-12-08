@@ -5,6 +5,7 @@ import org.acme.mapper.EnderecoMapper;
 import org.acme.model.Endereco;
 import org.acme.service.EnderecoService;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -20,6 +21,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/endereco")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class EnderecoResource {

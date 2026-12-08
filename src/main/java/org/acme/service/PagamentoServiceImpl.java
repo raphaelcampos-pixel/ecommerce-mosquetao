@@ -38,7 +38,7 @@ public class PagamentoServiceImpl implements PagamentoService {
                     List.of(new ViolationDetail("pagamento", "Pagamento nao informado.")));
         }
 
-        Pedido pedido = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoRepository.findByIdComBloqueio(pedidoId);
         if (pedido == null) {
             throw new NotFoundException("Pedido nao encontrado para o id " + pedidoId + ".");
         }
@@ -52,6 +52,10 @@ public class PagamentoServiceImpl implements PagamentoService {
                             "Nao e permitido registrar nova tentativa para um pedido ja pago.")));
         }
 
+        if (pedido.getPrecoTotal() == null || pedido.getPrecoTotal().signum() <= 0) {
+            throw conflito("O pedido precisa ter um total positivo para receber pagamento.");
+        }
+        pagamento.setValor(pedido.getPrecoTotal());
         pagamento.setStatusPg(StatusPagamento.PENDENTE);
         pagamento.setData(LocalDateTime.now());
 
@@ -101,45 +105,76 @@ public class PagamentoServiceImpl implements PagamentoService {
                     List.of(new ViolationDetail("statusPg", "Status nao informado.")));
         }
 
-        Pagamento pagamento = buscarPorId(pagamentoId);
-
-        if (pagamento.getStatusPg() == StatusPagamento.APROVADO) {
-            throw new BusinessValidationException(
-                    Response.Status.CONFLICT,
-                    "Pagamento ja aprovado nao pode ser alterado.",
-                    List.of(new ViolationDetail("statusPg", "Pagamento aprovado e imutavel.")));
-        }
+        Pagamento pagamento = buscarComPedidoBloqueado(pagamentoId, Pagamento.class);
+        Pedido pedido = pagamento.getPedido();
+        exigirPendente(pagamento);
 
         if (novoStatus == StatusPagamento.APROVADO) {
-            if (pagamento.getPedido() == null) {
-                throw new BusinessValidationException(
-                        Response.Status.BAD_REQUEST,
-                        "O pagamento deve estar vinculado a um pedido.",
-                        List.of(new ViolationDetail(
-                                "pedido",
-                                "Nao e possivel aprovar um pagamento sem pedido.")));
+            if (pedido.possuiPagamentoAprovado()) {
+                throw conflito("O pedido ja possui outro pagamento aprovado.");
             }
-
-            if (pagamento.getPedido().possuiPagamentoAprovado()) {
-                throw new BusinessValidationException(
-                        Response.Status.CONFLICT,
-                        "O pedido ja possui outro pagamento aprovado.",
-                        List.of(new ViolationDetail(
-                                "statusPg",
-                                "So pode existir um pagamento aprovado por pedido.")));
+            if (pagamento.getValor().compareTo(pedido.getPrecoTotal()) != 0) {
+                throw conflito("O total do pedido mudou. Registre uma nova tentativa de pagamento.");
             }
         }
 
         pagamento.setStatusPg(novoStatus);
 
         if (novoStatus == StatusPagamento.APROVADO) {
-            pagamento.getPedido().getPagamentos().stream()
+            pedido.getPagamentos().stream()
                     .filter(outro -> outro != pagamento)
                     .filter(outro -> outro.getStatusPg() == StatusPagamento.PENDENTE)
                     .forEach(outro -> outro.setStatusPg(StatusPagamento.VENCIDO));
         }
 
         return pagamento;
+    }
+
+    @Override
+    @Transactional(Transactional.TxType.MANDATORY)
+    public <T extends Pagamento> T buscarPendenteParaEdicao(Long id, Class<T> tipo) {
+        T pagamento = buscarComPedidoBloqueado(id, tipo);
+        exigirPendente(pagamento);
+        return pagamento;
+    }
+
+    @Override
+    @Transactional
+    public void removerTentativa(Long id, Class<? extends Pagamento> tipo) {
+        Pagamento pagamento = buscarComPedidoBloqueado(id, tipo);
+        if (pagamento.getStatusPg() == StatusPagamento.APROVADO) {
+            throw conflito("Pagamento aprovado nao pode ser removido.");
+        }
+        pagamento.getPedido().removerPagamento(pagamento);
+        pagamentoRepository.delete(pagamento);
+    }
+
+    private <T extends Pagamento> T buscarComPedidoBloqueado(Long id, Class<T> tipo) {
+        Long pedidoId = pagamentoRepository.findPedidoId(id);
+        Pedido pedido = pedidoId == null ? null : pedidoRepository.findByIdComBloqueio(pedidoId);
+        if (pedido == null) {
+            throw pagamentoNaoEncontrado(id);
+        }
+        return pedido.getPagamentos().stream()
+                .filter(pagamento -> id.equals(pagamento.getId()) && tipo.isInstance(pagamento))
+                .map(tipo::cast)
+                .findFirst()
+                .orElseThrow(() -> pagamentoNaoEncontrado(id));
+    }
+
+    private static void exigirPendente(Pagamento pagamento) {
+        if (pagamento.getStatusPg() != StatusPagamento.PENDENTE) {
+            throw conflito("Somente pagamentos pendentes podem ser alterados.");
+        }
+    }
+
+    private static BusinessValidationException conflito(String mensagem) {
+        return new BusinessValidationException(Response.Status.CONFLICT, mensagem,
+                List.of(new ViolationDetail("pagamento", mensagem)));
+    }
+
+    private static NotFoundException pagamentoNaoEncontrado(Long id) {
+        return new NotFoundException("Pagamento nao encontrado para o id " + id + ".");
     }
 
     @Override

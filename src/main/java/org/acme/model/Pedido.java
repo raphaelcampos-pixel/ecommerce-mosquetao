@@ -1,6 +1,7 @@
 package org.acme.model;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +16,7 @@ import jakarta.persistence.OneToMany;
 @Entity
 public class Pedido extends DefaultEntity {
 
-    @Column(name = "codigo_pedido", nullable = false)
+    @Column(name = "codigo_pedido", nullable = false, unique = true)
     private String codigoPed;
 
     @Column(name = "qtd_total", nullable = false)
@@ -163,7 +164,7 @@ public class Pedido extends DefaultEntity {
         if (porcentagemFrete != null) {
             freteCalculado = subtotal
                     .multiply(BigDecimal.valueOf(porcentagemFrete))
-                    .divide(BigDecimal.valueOf(100));
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
             this.frete = freteCalculado.doubleValue();
         } else if (frete != null) {
             freteCalculado = BigDecimal.valueOf(frete);
@@ -172,6 +173,6 @@ public class Pedido extends DefaultEntity {
         }
 
         this.qtdTotal = quantidade;
-        this.precoTotal = subtotal.add(freteCalculado);
+        this.precoTotal = subtotal.add(freteCalculado).setScale(2, RoundingMode.HALF_UP);
     }
 }

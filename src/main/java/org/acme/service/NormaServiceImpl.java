@@ -28,9 +28,8 @@ public class NormaServiceImpl implements NormaService {
     public void update(Long id, Norma norma) {
         Norma normaNova = repository.findById(id);
         if (normaNova == null)
-            throw new RuntimeException(
+            throw new NotFoundException(
                     "A norma nao pode ser atualizada.\nTente a pesquisa outra vez para 'atualizar'.");
-        normaNova.setId(norma.getId());
         normaNova.setCodigo(norma.getCodigo());
     }
 

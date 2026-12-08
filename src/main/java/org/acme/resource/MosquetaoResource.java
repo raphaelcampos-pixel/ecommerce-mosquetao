@@ -7,9 +7,13 @@ import org.acme.model.Modalidade;
 import org.acme.model.Mosquetao;
 import org.acme.service.MosquetaoService;
 
+import java.net.URI;
+
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -23,6 +27,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/mosquetao")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class MosquetaoResource {
@@ -67,7 +73,7 @@ public class MosquetaoResource {
 
     @GET
     @Path("/mosquetao/formato/{formatoId}")
-    public Response buscarPorFormatoId(@QueryParam("formatoId") Long formatoId) {
+    public Response buscarPorFormatoId(@PathParam("formatoId") Long formatoId) {
         return Response.ok(
             service.findByFormatoId(formatoId)
             .stream()
@@ -87,7 +93,7 @@ public class MosquetaoResource {
 
     @GET
     @Path("/mosquetao/travaSeguranca/{travaSegurancaId}")
-    public Response buscarPorTravaSegurancaId(@QueryParam("travaSegurancaId") Long travaSegurancaId) {
+    public Response buscarPorTravaSegurancaId(@PathParam("travaSegurancaId") Long travaSegurancaId) {
         return Response.ok(
             service.findByTravaSegurancaId(travaSegurancaId)
             .stream()
@@ -107,7 +113,7 @@ public class MosquetaoResource {
 
     @GET
     @Path("/mosquetao/gatilho/{gatilhoId}")
-    public Response buscarPorGatilhoId(@QueryParam("gatilhoId") Long gatilhoId) {
+    public Response buscarPorGatilhoId(@PathParam("gatilhoId") Long gatilhoId) {
         return Response.ok(
             service.findByGatilhoId(gatilhoId)
             .stream()
@@ -127,7 +133,7 @@ public class MosquetaoResource {
 
     @GET
     @Path("/mosquetao/marca/{marcaId}")
-    public Response buscarPorMarcaId(@QueryParam("marcaId") Long marcaId) {
+    public Response buscarPorMarcaId(@PathParam("marcaId") Long marcaId) {
         return Response.ok(
             service.findByMarcaId(marcaId)
             .stream()
@@ -147,7 +153,7 @@ public class MosquetaoResource {
 
     @GET
     @Path("/mosquetao/norma/{normaId}")
-    public Response buscarPorNormaId(@QueryParam("normaId") Long normaId) {
+    public Response buscarPorNormaId(@PathParam("normaId") Long normaId) {
         return Response.ok(
             service.findByNormaId(normaId)
             .stream()
@@ -167,7 +173,7 @@ public class MosquetaoResource {
 
     @GET
     @Path("/mosquetao/fornecedor/{fornecedorId}")
-    public Response buscarPorFornecedorId(@QueryParam("fornecedorId") Long fornecedorId) {
+    public Response buscarPorFornecedorId(@PathParam("fornecedorId") Long fornecedorId) {
         return Response.ok(
             service.findByFornecedorId(fornecedorId)
             .stream()
@@ -197,18 +203,21 @@ public class MosquetaoResource {
 
     @POST
     @Transactional
-    public Response inserir(@Valid MosquetaoDTO dto) {
+    public Response inserir(
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid MosquetaoDTO dto) {
         Mosquetao mosquetao = MosquetaoMapper.toEntity(dto);
 
         service.create(mosquetao);
 
-        return Response.status(Response.Status.CREATED).entity(MosquetaoMapper.toResponseDTO(mosquetao)).build();
+        return Response.created(URI.create("/mosquetao/" + mosquetao.getId()))
+                .entity(MosquetaoMapper.toResponseDTO(mosquetao)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
-    public Response atualizar(@PathParam("id") Long id, @Valid MosquetaoDTO dto) {
+    public Response atualizar(@PathParam("id") Long id,
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid MosquetaoDTO dto) {
         service.update(id, MosquetaoMapper.toEntity(dto));
         return Response.noContent().build();
     }

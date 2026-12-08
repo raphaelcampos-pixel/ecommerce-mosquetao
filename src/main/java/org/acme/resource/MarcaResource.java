@@ -5,9 +5,13 @@ import org.acme.mapper.MarcaMapper;
 import org.acme.model.Marca;
 import org.acme.service.MarcaService;
 
+import java.net.URI;
+
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -21,6 +25,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/marca")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class MarcaResource {
@@ -55,18 +61,20 @@ public class MarcaResource {
 
     @POST
     @Transactional 
-    public Response inserir(@Valid MarcaDTO dto) {
+    public Response inserir(@NotNull(message = "O corpo da requisicao deve ser informado.") @Valid MarcaDTO dto) {
         Marca marca = MarcaMapper.toEntity(dto);
 
         service.create(marca);
 
-        return Response.status(Response.Status.CREATED).entity(MarcaMapper.toResponseDTO(marca)).build();
+        return Response.created(URI.create("/marca/" + marca.getId()))
+                .entity(MarcaMapper.toResponseDTO(marca)).build();
     }
 
     @PUT
     @Path("/{id}") 
     @Transactional 
-    public Response atualizar(@PathParam("id") Long id, @Valid MarcaDTO dto){
+    public Response atualizar(@PathParam("id") Long id,
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid MarcaDTO dto){
         service.update(id, MarcaMapper.toEntity(dto));
         return Response.noContent().build();
     }

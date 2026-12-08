@@ -3,6 +3,9 @@ package org.acme.dto;
 import java.math.BigDecimal;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public record TravaSegurancaDTO(
@@ -10,25 +13,24 @@ public record TravaSegurancaDTO(
     @Size(max = 20, message = "O campo 'nome' deve ter no maximo 20 caracteres.")
     String nome,
 
-    @NotBlank (message = "O numeroPassos deve ser informado.")
-    @Size (max = 2, message = "O campo 'numeroPassos' deve ter no maximo 2 caracteres.")
+    @NotNull(message = "O numeroPassos deve ser informado.")
+    @Positive(message = "O numeroPassos deve ser maior que zero.")
     Integer numeroPassos,
 
-    @NotBlank(message = "A cargaDeRuptura deve ser informada.") 
-    @Size(max = 5, message = "O campo 'cargaDeRuptura' deve ter no maximo 5 caracteres.") 
+    @NotNull(message = "A cargaDeRuptura deve ser informada.")
+    @Positive(message = "A cargaDeRuptura deve ser maior que zero.")
     Long cargaDeRuptura,
 
-    @NotBlank(message = "O prazoDeValidade deve ser informado.") 
-    @Size(max = 8, message = "O campo 'prazoDeValidade' deve ter no maximo 8 caracteres.")
+    @NotNull(message = "O prazoDeValidade deve ser informado.")
+    @Positive(message = "O prazoDeValidade deve ser maior que zero.")
     Long prazoDeValidade,
 
-    @NotBlank(message = "O peso deve ser informado.") 
-    @Size(max = 4, message = "O campo 'peso' deve ter no maximo 4 caracteres.")
+    @NotNull(message = "O peso deve ser informado.")
+    @Positive(message = "O peso deve ser maior que zero.")
     Double peso,
 
-    @NotBlank(message = "O preco deve ser informado.") 
-    @Size(max = 5, message = "O campo 'preco' deve ter no maximo 5 caracteres.")
+    @NotNull(message = "O preco deve ser informado.")
+    @PositiveOrZero(message = "O preco nao pode ser negativo.")
     BigDecimal preco
 ) {
-    
 }

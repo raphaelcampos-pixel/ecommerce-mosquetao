@@ -21,6 +21,7 @@ public class MarcaMapper {
             return null;
 
         return new MarcaResponseDTO(
+                marca.getId(),
                 marca.getNome()
         );
     }

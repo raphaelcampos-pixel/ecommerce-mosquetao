@@ -5,9 +5,13 @@ import org.acme.mapper.FornecedorMapper;
 import org.acme.model.Fornecedor;
 import org.acme.service.FornecedorService;
 
+import java.net.URI;
+
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -21,6 +25,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/fornecedor")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class FornecedorResource {
@@ -75,18 +81,21 @@ public class FornecedorResource {
 
     @POST
     @Transactional
-    public Response inserir(@Valid FornecedorDTO dto) {
+    public Response inserir(
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid FornecedorDTO dto) {
         Fornecedor fornecedor = FornecedorMapper.toEntity(dto);
 
         service.create(fornecedor);
 
-        return Response.status(Response.Status.CREATED).entity(FornecedorMapper.toResponseDTO(fornecedor)).build();
+        return Response.created(URI.create("/fornecedor/" + fornecedor.getId()))
+                .entity(FornecedorMapper.toResponseDTO(fornecedor)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
-    public Response atualizar(@PathParam("id") Long id, @Valid FornecedorDTO dto) {
+    public Response atualizar(@PathParam("id") Long id,
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid FornecedorDTO dto) {
         service.update(id, FornecedorMapper.toEntity(dto));
         return Response.noContent().build();
     }

@@ -25,10 +25,11 @@ public class TravaSegurancaServiceImpl implements TravaSegurancaService {
     }
 
     @Override
+    @Transactional
     public void update(Long id, TravaSeguranca travaSeguranca) {
         TravaSeguranca travaSegurancaNovo = repository.findById(id);
         if (travaSegurancaNovo == null)
-            throw new RuntimeException(
+            throw new NotFoundException(
                     "A trava-seguranca nao pode ser atualizada.\nTente a pesquisa outra vez para 'atualizar'.");
         travaSegurancaNovo.setNome(travaSeguranca.getNome());
         travaSegurancaNovo.setNumeroPassos(travaSeguranca.getNumeroPassos());
@@ -39,6 +40,7 @@ public class TravaSegurancaServiceImpl implements TravaSegurancaService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         if (!repository.deleteById(id))
             throw new NotFoundException(

@@ -7,12 +7,12 @@ import jakarta.ws.rs.core.UriInfo;
 
 public class ProblemDetailFactory {
     
-    public static final String PROBLEM_JSON = "application/problem_json";
+    public static final String PROBLEM_JSON = "application/problem+json";
 
     private ProblemDetailFactory(){}
 
     public static Response build(Response.StatusType status, String type, String title, String detail, UriInfo uriInfo) {
-        return build(status, type, title, detail, uriInfo);
+        return build(status, type, title, detail, uriInfo, null);
     }
     
     public static Response build(Response.StatusType status, String type, String title, String detail, UriInfo uriInfo, List<ViolationDetail> violations){

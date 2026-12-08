@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import org.acme.model.Formato;
 
 public record FormatoResponseDTO(
+    Long id,
     String nome,
     String geometria,
     Long cargaRuptura,
@@ -14,7 +15,11 @@ public record FormatoResponseDTO(
 
 ) {
     public static FormatoResponseDTO valueOf(Formato formato) {
+        if (formato == null) {
+            return null;
+        }
         return new FormatoResponseDTO(
+            formato.getId(),
             formato.getNome(),
             formato.getGeometria(),
             formato.getCargaRuptura(),

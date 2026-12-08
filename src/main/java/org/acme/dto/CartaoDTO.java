@@ -20,7 +20,6 @@ public record CartaoDTO(
         @Size(max = 40, message = "O codigo do pagamento deve ter no maximo 40 caracteres.")
         String codigoPg,
 
-        @NotNull(message = "O valor do pagamento deve ser informado.")
         @Positive(message = "O valor do pagamento deve ser maior que zero.")
         BigDecimal valor,
 

@@ -7,9 +7,13 @@ import org.acme.mapper.GatilhoMapper;
 import org.acme.model.Gatilho;
 import org.acme.service.GatilhoService;
 
+import java.net.URI;
+
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -23,6 +27,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/gatilho")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class GatilhoResource {
@@ -117,18 +123,21 @@ public class GatilhoResource {
 
     @POST
     @Transactional
-    public Response inserir(@Valid GatilhoDTO dto) {
+    public Response inserir(
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid GatilhoDTO dto) {
         Gatilho gatilho = GatilhoMapper.toEntity(dto);
 
         service.create(gatilho);
 
-        return Response.status(Response.Status.CREATED).entity(GatilhoMapper.toResponseDTO(gatilho)).build();
+        return Response.created(URI.create("/gatilho/" + gatilho.getId()))
+                .entity(GatilhoMapper.toResponseDTO(gatilho)).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
-    public Response atualizar(@PathParam("id") Long id, @Valid GatilhoDTO dto) {
+    public Response atualizar(@PathParam("id") Long id,
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid GatilhoDTO dto) {
         service.update(id, GatilhoMapper.toEntity(dto));
         return Response.noContent().build();
     }

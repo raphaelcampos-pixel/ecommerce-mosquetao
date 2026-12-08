@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import org.acme.model.TravaSeguranca;
 
 public record TravaSegurancaResponseDTO(
+    Long id,
     String nome,
     Integer numeroPassos,
     Long cargaRuptura,
@@ -12,9 +13,13 @@ public record TravaSegurancaResponseDTO(
     Double peso,
     BigDecimal preco
 
-) {        
+) {
     public static TravaSegurancaResponseDTO valueOf(TravaSeguranca travaSeguranca) {
+        if (travaSeguranca == null) {
+            return null;
+        }
         return new TravaSegurancaResponseDTO(
+            travaSeguranca.getId(),
             travaSeguranca.getNome(),
             travaSeguranca.getNumeroPassos(),
             travaSeguranca.getCargaRuptura(),

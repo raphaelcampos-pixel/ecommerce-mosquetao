@@ -3,76 +3,102 @@ package org.acme.repository;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.acme.model.DefaultEntity;
 import org.acme.model.Material;
 import org.acme.model.Modalidade;
 import org.acme.model.Mosquetao;
 
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
 public class MosquetaoRepository implements PanacheRepository<Mosquetao> {
+
+    @Inject
+    EntityManager entityManager;
+
+    public <T extends DefaultEntity> T resolverReferencia(T referencia) {
+        if (referencia == null) {
+            return null;
+        }
+        if (referencia.getId() == null) {
+            entityManager.persist(referencia);
+            return referencia;
+        }
+
+        @SuppressWarnings("unchecked")
+        Class<T> tipo = (Class<T>) referencia.getClass();
+        T encontrada = entityManager.find(tipo, referencia.getId());
+        if (encontrada == null) {
+            throw new NotFoundException("O " + tipo.getSimpleName() + " informado nao existe.");
+        }
+        return encontrada;
+    }
+
     public List<Mosquetao> findByNome(String nome) {
-        return find("upper(nome) LIKE upper(?1) ", "%" + nome + "%").list();
+        return list("upper(nome) LIKE upper(?1)", "%" + nome + "%");
     }
 
     public List<Mosquetao> findByPreco(BigDecimal preco) {
-        return find("upper(preco) LIKE upper(?1)", "%" + preco + "%").list();
+        return list("preco", preco);
     }
 
     public List<Mosquetao> findByFormatoId(Long formatoId) {
-        return find("upper(formatoId) LIKE upper(?1)", "%" + formatoId + "%").list();
+        return list("formato.id", formatoId);
     }
 
     public List<Mosquetao> findByFormato(String formato) {
-        return find("upper(formato) LIKE upper(?1)", "%" + formato + "%").list();
+        return list("upper(formato.nome) LIKE upper(?1)", "%" + formato + "%");
     }
 
     public List<Mosquetao> findByTravaSegurancaId(Long travaSegurancaId) {
-        return find("upper(travaSegurancaId) LIKE upper(?1)", "%" + travaSegurancaId + "%").list();
+        return list("travaSeguranca.id", travaSegurancaId);
     }
 
     public List<Mosquetao> findByTravaSeguranca(String travaSeguranca) {
-        return find("upper(travaSeguranca) LIKE upper(?1)", "%" + travaSeguranca + "%").list();
+        return list("upper(travaSeguranca.nome) LIKE upper(?1)", "%" + travaSeguranca + "%");
     }
 
     public List<Mosquetao> findByGatilhoId(Long gatilhoId) {
-        return find("upper(gatilhoId) LIKE upper(?1)", "%" + gatilhoId + "%").list();
+        return list("gatilho.id", gatilhoId);
     }
 
     public List<Mosquetao> findByGatilho(String gatilho) {
-        return find("upper(gatilho) LIKE upper(?1)", "%" + gatilho + "%").list();
+        return list("upper(gatilho.nome) LIKE upper(?1)", "%" + gatilho + "%");
     }
 
     public List<Mosquetao> findByMarcaId(Long marcaId) {
-        return find("upper(marcaId) LIKE upper(?1)", "%" + marcaId + "%").list();
+        return list("marca.id", marcaId);
     }
 
     public List<Mosquetao> findByMarca(String marca) {
-        return find("upper(marca) LIKE upper(?1)", "%" + marca + "%").list();
+        return list("upper(marca.nome) LIKE upper(?1)", "%" + marca + "%");
     }
 
     public List<Mosquetao> findByNormaId(Long normaId) {
-        return find("upper(normaId) LIKE upper(?1)", "%" + normaId + "%").list();
+        return list("norma.id", normaId);
     }
 
     public List<Mosquetao> findByNorma(String norma) {
-        return find("upper(norma) LIKE upper(?1)", "%" + norma + "%").list();
+        return list("upper(norma.codigo) LIKE upper(?1)", "%" + norma + "%");
     }
 
     public List<Mosquetao> findByFornecedorId(Long fornecedorId) {
-        return find("upper(fornecedorId) LIKE upper(?1)", "%" + fornecedorId + "%").list();
+        return list("fornecedor.id", fornecedorId);
     }
 
     public List<Mosquetao> findByFornecedor(String fornecedor) {
-        return find("upper(fornecedor) LIKE upper(?1)", "%" + fornecedor + "%").list();
+        return list("upper(fornecedor.nome) LIKE upper(?1)", "%" + fornecedor + "%");
     }
 
     public List<Mosquetao> findByMaterial(Material material) {
-        return find("upper(material) LIKE upper(?1)", "%" + material + "%").list();
+        return list("material", material);
     }
 
     public List<Mosquetao> findByModalidade(Modalidade modalidade) {
-        return find("upper(modalidade) LIKE upper(?1)", "%" + modalidade + "%").list();
+        return list("modalidade", modalidade);
     }
 }

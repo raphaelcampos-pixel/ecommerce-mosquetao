@@ -46,10 +46,11 @@ public class ItemPedidoServiceImpl implements ItemPedidoService {
                     List.of(new ViolationDetail("mosquetaoId", "Mosquetao nao informado.")));
         }
 
-        Pedido pedido = pedidoRepository.findById(item.getPedido().getId());
+        Pedido pedido = pedidoRepository.findByIdComBloqueio(item.getPedido().getId());
         if (pedido == null) {
             throw new NotFoundException("Pedido nao encontrado para o id " + item.getPedido().getId() + ".");
         }
+        PedidoServiceImpl.exigirEditavel(pedido);
 
         Mosquetao mosquetao = mosquetaoRepository.findById(item.getMosquetao().getId());
         if (mosquetao == null) {
@@ -58,9 +59,7 @@ public class ItemPedidoServiceImpl implements ItemPedidoService {
 
         item.setPedido(pedido);
         item.setMosquetao(mosquetao);
-        if (item.getPrecoUnit() == null) {
-            item.setPrecoUnit(mosquetao.getPreco());
-        }
+        item.setPrecoUnit(mosquetao.getPreco());
 
         pedido.adicionarItem(item);
         pedido.recalcularTotais();
@@ -72,25 +71,21 @@ public class ItemPedidoServiceImpl implements ItemPedidoService {
     @Override
     @Transactional
     public ItemPedido update(Long id, ItemPedido item) {
-        ItemPedido itemNovo = findById(id);
+        ItemPedido itemNovo = buscarItemEditavel(id);
 
-        if (item.getMosquetao() != null && item.getMosquetao().getId() != null) {
+        if (item.getMosquetao() != null && item.getMosquetao().getId() != null
+                && !item.getMosquetao().getId().equals(itemNovo.getMosquetao().getId())) {
             Mosquetao mosquetao = mosquetaoRepository.findById(item.getMosquetao().getId());
             if (mosquetao == null) {
                 throw new NotFoundException(
                         "Mosquetao nao encontrado para o id " + item.getMosquetao().getId() + ".");
             }
             itemNovo.setMosquetao(mosquetao);
+            itemNovo.setPrecoUnit(mosquetao.getPreco());
         }
 
         itemNovo.setQuantidade(item.getQuantidade());
-        itemNovo.setPrecoUnit(item.getPrecoUnit() != null
-                ? item.getPrecoUnit()
-                : itemNovo.getMosquetao().getPreco());
-
-        if (itemNovo.getPedido() != null) {
-            itemNovo.getPedido().recalcularTotais();
-        }
+        itemNovo.getPedido().recalcularTotais();
 
         return itemNovo;
     }
@@ -98,14 +93,15 @@ public class ItemPedidoServiceImpl implements ItemPedidoService {
     @Override
     @Transactional
     public void delete(Long id) {
-        ItemPedido item = findById(id);
+        ItemPedido item = buscarItemEditavel(id);
         Pedido pedido = item.getPedido();
 
-        if (pedido != null) {
-            pedido.removerItem(item);
-            pedido.recalcularTotais();
+        if (pedido.getItens().size() <= 1) {
+            throw new BusinessValidationException(Response.Status.CONFLICT,
+                    "O pedido deve manter ao menos um item.", List.of());
         }
-
+        pedido.removerItem(item);
+        pedido.recalcularTotais();
         repository.delete(item);
     }
 
@@ -129,5 +125,20 @@ public class ItemPedidoServiceImpl implements ItemPedidoService {
     @Override
     public List<ItemPedido> findAll() {
         return repository.listAll();
+    }
+
+    private ItemPedido buscarItemEditavel(Long id) {
+        Long pedidoId = repository.findPedidoId(id);
+        Pedido pedido = pedidoId == null ? null : pedidoRepository.findByIdComBloqueio(pedidoId);
+        if (pedido == null) {
+            throw itemNaoEncontrado(id);
+        }
+        PedidoServiceImpl.exigirEditavel(pedido);
+        return pedido.getItens().stream().filter(item -> id.equals(item.getId())).findFirst()
+                .orElseThrow(() -> itemNaoEncontrado(id));
+    }
+
+    private static NotFoundException itemNaoEncontrado(Long id) {
+        return new NotFoundException("Item de pedido nao encontrado para o id " + id + ".");
     }
 }

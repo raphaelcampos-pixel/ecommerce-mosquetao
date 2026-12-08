@@ -1,9 +1,11 @@
 package org.acme.dto;
 
 import java.math.BigDecimal;
+
 import org.acme.model.Gatilho;
 
 public record GatilhoResponseDTO(
+        Long id,
         String nome,
         Double espessuraGatilho,
         String tipoAbertura,
@@ -13,7 +15,11 @@ public record GatilhoResponseDTO(
         BigDecimal preco
 ) {
     public static GatilhoResponseDTO valueOf(Gatilho gatilho) {
+        if (gatilho == null) {
+            return null;
+        }
         return new GatilhoResponseDTO(
+            gatilho.getId(),
             gatilho.getNome(),
             gatilho.getEspessuraGatilho(),
             gatilho.getTipoAbertura(),

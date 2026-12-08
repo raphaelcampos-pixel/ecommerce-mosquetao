@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.acme.model.DefaultEntity;
 import org.acme.model.Formato;
 import org.acme.model.Fornecedor;
 import org.acme.model.Gatilho;
@@ -17,8 +18,7 @@ import org.acme.model.Marca;
 import org.acme.model.Mosquetao;
 import org.acme.model.Norma;
 import org.acme.model.TravaSeguranca;
-import org.acme.repository.MosquetaoRepository;
-import org.junit.jupiter.api.BeforeEach;
+import org.acme.repository.MosquetaoRepository;import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.NotFoundException;
@@ -61,8 +61,8 @@ class MosquetaoServiceImplTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenUpdatingUnknownMosquetao() {
-        RuntimeException exception = assertThrows(RuntimeException.class,
+    void shouldThrowNotFoundWhenUpdatingUnknownMosquetao() {
+        NotFoundException exception = assertThrows(NotFoundException.class,
                 () -> service.update(99L, new Mosquetao()));
 
         assertEquals("O mosquetao nao pode ser atualizado.\nTente a pesquisa outra vez para 'atualizar' o item.",
@@ -113,23 +113,23 @@ class MosquetaoServiceImplTest {
 
         repository.listResult = List.of(mosquetao);
         assertEquals(List.of(mosquetao), service.findByFormatoId(1L));
-        assertEquals("formato", repository.lastQuery);
-        assertEquals(1, repository.lastParams[0]);
+        assertEquals("formato.id", repository.lastQuery);
+        assertEquals(1L, repository.lastParams[0]);
         assertEquals(List.of(mosquetao), service.findByTravaSegurancaId(2L));
-        assertEquals("travaSeguranca", repository.lastQuery);
-        assertEquals(2, repository.lastParams[0]);
+        assertEquals("travaSeguranca.id", repository.lastQuery);
+        assertEquals(2L, repository.lastParams[0]);
         assertEquals(List.of(mosquetao), service.findByGatilhoId(3L));
-        assertEquals("gatilho", repository.lastQuery);
-        assertEquals(3, repository.lastParams[0]);
+        assertEquals("gatilho.id", repository.lastQuery);
+        assertEquals(3L, repository.lastParams[0]);
         assertEquals(List.of(mosquetao), service.findByMarcaId(4L));
-        assertEquals("marca", repository.lastQuery);
-        assertEquals(4, repository.lastParams[0]);
+        assertEquals("marca.id", repository.lastQuery);
+        assertEquals(4L, repository.lastParams[0]);
         assertEquals(List.of(mosquetao), service.findByNormaId(5L));
-        assertEquals("norma", repository.lastQuery);
-        assertEquals(5, repository.lastParams[0]);
+        assertEquals("norma.id", repository.lastQuery);
+        assertEquals(5L, repository.lastParams[0]);
         assertEquals(List.of(mosquetao), service.findByFornecedorId(6L));
-        assertEquals("fornecedor", repository.lastQuery);
-        assertEquals(6, repository.lastParams[0]);
+        assertEquals("fornecedor.id", repository.lastQuery);
+        assertEquals(6L, repository.lastParams[0]);
     }
 
     @Test
@@ -204,6 +204,11 @@ class MosquetaoServiceImplTest {
             lastQuery = query;
             lastParams = params;
             return listResult;
+        }
+
+        @Override
+        public <T extends DefaultEntity> T resolverReferencia(T referencia) {
+            return referencia;
         }
     }
 }

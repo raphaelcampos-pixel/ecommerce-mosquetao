@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -16,7 +15,6 @@ public record BoletoDTO(
         @Size(max = 40, message = "O codigo do pagamento deve ter no maximo 40 caracteres.")
         String codigoPg,
 
-        @NotNull(message = "O valor do pagamento deve ser informado.")
         @Positive(message = "O valor do pagamento deve ser maior que zero.")
         BigDecimal valor,
 

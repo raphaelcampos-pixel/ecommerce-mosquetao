@@ -1,5 +1,6 @@
 package org.acme.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonFormat.Shape;
 
@@ -34,5 +35,32 @@ public enum Material {
                 return material;
         }
         throw new BadRequestException("Material indisponivel: " + id);
+    }
+
+    @JsonCreator
+    public static Material fromJson(Object valor) {
+        if (valor instanceof java.util.Map<?, ?> mapa) {
+            Object id = mapa.get("id");
+            if (id instanceof Number numero) {
+                return valueOf(numero.intValue());
+            }
+            Object label = mapa.get("label");
+            if (label != null) {
+                return fromText(label.toString());
+            }
+        }
+        if (valor instanceof Number numero) {
+            return valueOf(numero.intValue());
+        }
+        return fromText(String.valueOf(valor));
+    }
+
+    private static Material fromText(String texto) {
+        for (Material material : Material.values()) {
+            if (material.name().equalsIgnoreCase(texto) || material.label.equalsIgnoreCase(texto)) {
+                return material;
+            }
+        }
+        throw new BadRequestException("Material indisponivel: " + texto);
     }
 }

@@ -23,6 +23,7 @@ public class FornecedorMapper {
             return null;
 
         return new FornecedorResponseDTO(
+                fornecedor.getId(),
                 fornecedor.getNome(),
                 fornecedor.getCnpj(),
                 fornecedor.getTelefone()

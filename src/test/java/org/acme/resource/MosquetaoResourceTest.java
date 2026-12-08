@@ -102,6 +102,39 @@ class MosquetaoResourceTest {
     }
 
     @Test
+    void shouldPreferRelatedIdsWhenBothFormsAreSent() {
+        MosquetaoDTO dto = new MosquetaoDTO(
+                "Mosq. ids",
+                BigDecimal.TEN,
+                new FormatoDTO("Formato", "Retangular", 100L, 12L, 2.5, BigDecimal.valueOf(50.0)),
+                new TravaSegurancaDTO("Trava", 2, 100L, 12L, 1.5, BigDecimal.valueOf(20.0)),
+                new GatilhoDTO("Gatilho", 1.0, "Manual", 100L, 12L, 1.0, BigDecimal.valueOf(30.0)),
+                new MarcaDTO("Marca"),
+                new NormaDTO("Norma"),
+                new FornecedorDTO("Fornecedor", "12345678901234", "11999999999"),
+                11L,
+                12L,
+                13L,
+                14L,
+                15L,
+                16L,
+                Material.ALUMINIO,
+                Modalidade.ALPINISMO);
+
+        resource.inserir(dto);
+
+        Mosquetao capturado = (Mosquetao) stub.argumentsFor("create")[0];
+        assertEquals(11L, capturado.getFormato().getId());
+        assertEquals(12L, capturado.getTravaSeguranca().getId());
+        assertEquals(13L, capturado.getGatilho().getId());
+        assertEquals(14L, capturado.getMarca().getId());
+        assertEquals(15L, capturado.getNorma().getId());
+        assertEquals(16L, capturado.getFornecedor().getId());
+        assertNull(capturado.getFormato().getNome());
+        assertNull(capturado.getMarca().getNome());
+    }
+
+    @Test
     void shouldPropagateFailuresFromService() {
         var notFound = new jakarta.ws.rs.NotFoundException("not found");
         stub.fails("findById", notFound);
@@ -130,6 +163,12 @@ class MosquetaoResourceTest {
                 new MarcaDTO("Marca"),
                 new NormaDTO("Norma"),
                 new FornecedorDTO("Fornecedor", "12345678901234", "11999999999"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
                 Material.ALUMINIO,
                 Modalidade.ALPINISMO);
     }

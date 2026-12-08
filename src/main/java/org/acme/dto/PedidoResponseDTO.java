@@ -1,6 +1,7 @@
 package org.acme.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record PedidoResponseDTO(
@@ -14,6 +15,8 @@ public record PedidoResponseDTO(
         String usuarioNome,
         Long enderecoId,
         String enderecoLogradouro,
+        LocalDateTime dataCriacao,
+        boolean pago,
         List<ItemPedidoResponseDTO> itens,
         List<PagamentoResponseDTO> pagamentos) {
 }

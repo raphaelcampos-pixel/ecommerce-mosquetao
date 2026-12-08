@@ -1,10 +1,13 @@
 package org.acme.mapper;
 
 import java.util.HashSet;
+import java.util.Set;
 
 import org.acme.dto.EnderecoDTO;
+import org.acme.dto.UsuarioComPerfilDTO;
 import org.acme.dto.UsuarioDTO;
 import org.acme.dto.UsuarioResponseDTO;
+import org.acme.model.Perfil;
 import org.acme.model.Usuario;
 
 public class UsuarioMapper {
@@ -29,9 +32,26 @@ public class UsuarioMapper {
             for (EnderecoDTO enderecoDTO : dto.enderecos()) {
                 usuario.adicionarEndereco(EnderecoMapper.toEntity(enderecoDTO));
             }
+        } else {
+            usuario.setEnderecos(null);
         }
 
         return usuario;
+    }
+
+    public static Usuario toEntity(UsuarioComPerfilDTO dto, Perfil perfil) {
+        if (dto == null) {
+            return null;
+        }
+
+        return toEntity(new UsuarioDTO(
+                dto.login(),
+                dto.senha(),
+                dto.nome(),
+                dto.cpf(),
+                dto.email(),
+                Set.of(perfil),
+                dto.enderecos()));
     }
 
     public static UsuarioResponseDTO toResponseDTO(Usuario usuario) {

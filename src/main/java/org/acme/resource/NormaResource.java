@@ -5,9 +5,13 @@ import org.acme.mapper.NormaMapper;
 import org.acme.model.Norma;
 import org.acme.service.NormaService;
 
+import java.net.URI;
+
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -21,6 +25,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/norma")
+@RolesAllowed("ADMIN")
+@AuditarCrud
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class NormaResource {
@@ -55,18 +61,20 @@ public class NormaResource {
 
     @POST
     @Transactional 
-    public Response inserir(@Valid NormaDTO dto){
+    public Response inserir(@NotNull(message = "O corpo da requisicao deve ser informado.") @Valid NormaDTO dto){
         Norma norma = NormaMapper.toEntity(dto);
 
         service.create(norma);
 
-        return Response.status(Response.Status.CREATED).entity(NormaMapper.toResponseDTO(norma)).build();
+        return Response.created(URI.create("/norma/" + norma.getId()))
+                .entity(NormaMapper.toResponseDTO(norma)).build();
     } 
 
     @PUT 
     @Path("/{id}")
     @Transactional
-    public Response atualizar(@PathParam("id") Long id, @Valid NormaDTO dto){
+    public Response atualizar(@PathParam("id") Long id,
+            @NotNull(message = "O corpo da requisicao deve ser informado.") @Valid NormaDTO dto){
         service.update(id, NormaMapper.toEntity(dto));
         return Response.noContent().build();
     } 

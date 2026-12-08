@@ -28,9 +28,8 @@ public class MarcaServiceImpl implements MarcaService {
     public void update(Long id, Marca marca) {
         Marca marcaNova = repository.findById(id);
         if (marcaNova == null)
-            throw new RuntimeException(
+            throw new NotFoundException(
                     "A marca nao pode ser atualizada.\nTente a pesquisa outra vez para 'atualizar'.");
-        marcaNova.setId(marca.getId());
         marcaNova.setNome(marca.getNome());
     }
 

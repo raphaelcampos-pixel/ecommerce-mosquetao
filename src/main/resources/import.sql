@@ -41,16 +41,23 @@ INSERT INTO gatilho (id, espessura_gatilho, tipo_abertura) VALUES
 	(8, 10.0, 'Reto'),
 	(9, 8.0, 'Arame');
 
-INSERT INTO mosquetao (id, nome, formato, travaseguranca, gatilho, marca, norma, fornecedor, material, modalidade) VALUES
-	(1, 'Petzl Spirit Screw-Lock', 1, 4, 7, 1, 1, 1, 1, 2),
-	(2, 'Petzl AmD Triact-Lock', 1, 6, 8, 1, 1, 1, 1, 1),
-	(3, 'Black Diamond RockLock', 3, 5, 8, 2, 2, 2, 1, 3),
-	(4, 'Black Diamond Oval Screwgate', 2, 4, 8, 2, 1, 2, 2, 1),
-	(5, 'Kong HMS Classic', 3, 5, 7, 3, 2, 3, 2, 3),
-	(6, 'Camp Orbit Wire', 1, 4, 9, 4, 1, 3, 1, 2);
+INSERT INTO mosquetao (id, nome, preco, formato, travaseguranca, gatilho, marca, norma, fornecedor, material, modalidade) VALUES
+	(1, 'Petzl Spirit Screw-Lock', 259.70, 1, 4, 7, 1, 1, 1, 1, 2),
+	(2, 'Petzl AmD Triact-Lock', 279.70, 1, 6, 8, 1, 1, 1, 1, 1),
+	(3, 'Black Diamond RockLock', 259.70, 3, 5, 8, 2, 2, 2, 1, 3),
+	(4, 'Black Diamond Oval Screwgate', 234.70, 2, 4, 8, 2, 1, 2, 2, 1),
+	(5, 'Kong HMS Classic', 269.70, 3, 5, 7, 3, 2, 3, 2, 3),
+	(6, 'Camp Orbit Wire', 279.70, 1, 4, 9, 4, 1, 3, 1, 2);
+
+INSERT INTO usuario (id, login, senha, nome, cpf, email, versao, versao_conta, dataCriacao, dataAtualizacao) VALUES
+	(1, 'admin', '{bcrypt}$2a$12$Nmx79sE.77TI4a7YxDt4VOXLkbZzUcBw6jikhqcMEleL/ry8HioBa', 'Administrador', '00000000000', 'admin@montanhismo.test', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+INSERT INTO usuario_perfil (usuario_id, perfil) VALUES
+	(1, 3);
 
 ALTER TABLE marca ALTER COLUMN id RESTART WITH 5;
 ALTER TABLE fornecedor ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE norma ALTER COLUMN id RESTART WITH 3;
 ALTER TABLE componente ALTER COLUMN id RESTART WITH 10;
 ALTER TABLE mosquetao ALTER COLUMN id RESTART WITH 7;
+ALTER TABLE usuario ALTER COLUMN id RESTART WITH 2;

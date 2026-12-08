@@ -26,6 +26,7 @@ public class FormatoMapper {
             return null;
 
         return new FormatoResponseDTO(
+                formato.getId(),
                 formato.getNome(),
                 formato.getGeometria(),
                 formato.getCargaRuptura(),

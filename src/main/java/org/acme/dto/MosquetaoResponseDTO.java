@@ -7,6 +7,7 @@ import org.acme.model.Modalidade;
 import org.acme.model.Mosquetao;
 
 public record MosquetaoResponseDTO(
+        Long id,
         String nome,
         BigDecimal preco,
         Long formatoId,
@@ -25,21 +26,25 @@ public record MosquetaoResponseDTO(
         Modalidade modalidade) {
 
     public static MosquetaoResponseDTO valueOf(Mosquetao mosquetao) {
+        if (mosquetao == null) {
+            return null;
+        }
         return new MosquetaoResponseDTO(
+                mosquetao.getId(),
                 mosquetao.getNome(),
                 mosquetao.getPreco(),
-                mosquetao.getFormato().getId(),
-                mosquetao.getFormato().getNome(),
-                mosquetao.getTravaSeguranca().getId(),
-                mosquetao.getTravaSeguranca().getNome(),
-                mosquetao.getGatilho().getId(),
-                mosquetao.getGatilho().getNome(),
-                mosquetao.getMarca().getId(),
-                mosquetao.getMarca().getNome(),
-                mosquetao.getNorma().getId(),
-                mosquetao.getNorma().getCodigo(),
-                mosquetao.getFornecedor().getId(),
-                mosquetao.getFornecedor().getNome(),
+                mosquetao.getFormato() != null ? mosquetao.getFormato().getId() : null,
+                mosquetao.getFormato() != null ? mosquetao.getFormato().getNome() : null,
+                mosquetao.getTravaSeguranca() != null ? mosquetao.getTravaSeguranca().getId() : null,
+                mosquetao.getTravaSeguranca() != null ? mosquetao.getTravaSeguranca().getNome() : null,
+                mosquetao.getGatilho() != null ? mosquetao.getGatilho().getId() : null,
+                mosquetao.getGatilho() != null ? mosquetao.getGatilho().getNome() : null,
+                mosquetao.getMarca() != null ? mosquetao.getMarca().getId() : null,
+                mosquetao.getMarca() != null ? mosquetao.getMarca().getNome() : null,
+                mosquetao.getNorma() != null ? mosquetao.getNorma().getId() : null,
+                mosquetao.getNorma() != null ? mosquetao.getNorma().getCodigo() : null,
+                mosquetao.getFornecedor() != null ? mosquetao.getFornecedor().getId() : null,
+                mosquetao.getFornecedor() != null ? mosquetao.getFornecedor().getNome() : null,
                 mosquetao.getMaterial(),
                 mosquetao.getModalidade());
     }

@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record UsuarioDTO(
@@ -17,7 +18,7 @@ public record UsuarioDTO(
         String login,
 
         @NotBlank(message = "A senha deve ser informada.")
-        @Size(min = 6, max = 20, message = "A senha deve ter entre 6 e 20 caracteres.")
+        @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres.")
         String senha,
 
         @NotBlank(message = "O nome deve ser informado.")
@@ -35,6 +36,5 @@ public record UsuarioDTO(
         @NotEmpty(message = "Informe ao menos um perfil.")
         Set<Perfil> perfis,
 
-        @Valid
-        List<EnderecoDTO> enderecos) {
+        List<@NotNull @Valid EnderecoDTO> enderecos) {
 }
